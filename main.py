@@ -22,6 +22,7 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
+import atexit
 import ctypes
 import tkinter as tk
 
@@ -68,9 +69,27 @@ def _show_fatal_error(message):
     print(message, file=sys.stderr)
 
 
+def _shutdown_adb():
+    """退出前兜底关闭 adb 服务，避免 adb.exe 常驻后台。
+
+    正常关闭窗口时 ``ui.app.on_window_close`` 已经关过一遍；这里覆盖的是
+    异常退出、脚本内部 raise、或窗口被程序化销毁等没走到那条路径的情况。
+    """
+    try:
+        import subprocess
+        exe = paths.ADB_EXE if os.path.exists(paths.ADB_EXE) else "adb"
+        kwargs = {"capture_output": True, "timeout": 8}
+        if os.name == "nt" and hasattr(subprocess, "CREATE_NO_WINDOW"):
+            kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
+        subprocess.run([exe, "kill-server"], **kwargs)
+    except Exception:
+        pass
+
+
 def main():
     """设置进程标识、隐藏控制台、创建主窗口。"""
     try:
+        atexit.register(_shutdown_adb)
         if os.name == 'nt':
             try:
                 ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(

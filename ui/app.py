@@ -232,23 +232,41 @@ class AutoClickerUI(DialogsMixin):
     def _kill_adb_and_exit(self):
         """关闭ADB进程并退出程序"""
         gui_logger.info("点击菜单: 关闭ADB并退出")
-        # 先停止所有标签任务
-        self.stop_all_tabs()
-        self._kill_adb_server()
-        # 退出程序
+        # 停任务、关 adb、销毁窗口统一由 on_window_close 完成
         self.on_window_close()
 
     def _kill_adb_server(self):
-        """结束 adb 服务进程。失败不影响后续流程。"""
+        """结束 adb 服务进程。kill-server 失败时退回 taskkill，失败不影响后续流程。"""
+        flags = subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0
         try:
-            subprocess.run([_adb_path(), "kill-server"], capture_output=True, timeout=10)
+            subprocess.run([_adb_path(), "kill-server"], capture_output=True,
+                           timeout=8, creationflags=flags)
+            gui_logger.info("已执行 adb kill-server")
+            return True
         except Exception as e:
             gui_logger.error(f"关闭ADB失败: {e}")
 
+        # 兜底：kill-server 超时或不可用时，直接结束 adb.exe 进程树
+        try:
+            subprocess.run(["taskkill", "/F", "/IM", "adb.exe", "/T"],
+                           capture_output=True, timeout=8, creationflags=flags)
+            gui_logger.info("已强制结束 adb.exe 进程")
+            return True
+        except Exception as e:
+            gui_logger.error(f"强制结束ADB进程失败: {e}")
+            return False
+
     def on_window_close(self):
-        """窗口关闭：恢复输入法、保存配置、销毁窗口。"""
+        """窗口关闭（点 X / Alt+F4 / 退出菜单）：停任务、存配置、关 ADB、销毁窗口。"""
+        gui_logger.info("窗口关闭：停止全部任务并关闭 ADB")
+        try:
+            self.stop_all_tabs()
+        except Exception as e:
+            gui_logger.error(f"关闭窗口时停止任务失败: {e}")
         ime.enable_ime()
         self.save_config()
+        # 关键：退出前关闭 adb 服务，否则 adb.exe 会常驻后台
+        self._kill_adb_server()
         self.root.destroy()
     
     def restore_tab_selection(self):
