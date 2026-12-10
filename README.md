@@ -1,8 +1,10 @@
 <div align="center">
 
-# YYS-AUTO
+# YYS-AUTO-OPT
+#原项目来源https://github.com/haixingtaohai/YYS-AUTO
 
 **阴阳师自动化工具 · 基于 OpenCV 模板匹配 + ADB 控制的 Windows 桌面脚本**
+
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
 [![Version](https://img.shields.io/badge/Version-V3.1.1-blue.svg)](使用文档第一次使用必看/更新日志.txt)
