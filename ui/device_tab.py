@@ -27,6 +27,7 @@ DEFAULT_TARGET_COUNT = 200
 FULL_LOCK_WIDGETS = (
     'device_combo', 'threshold_entry', 'target_count_entry', 'match_workers_entry',
     'refresh_btn', 'clear_device_btn', 'reset_btn', 'copy_params_btn', 'copy_scene_btn',
+    'jjtp_card57_chk',
 )
 
 # 场景卡片的前端显示名（内部预设名保持不变，避免影响配置与场景调度）
@@ -57,6 +58,7 @@ class DeviceTab(SceneRunnerMixin):
         self.current_preset = "业原火"
         self.target_count_var = tk.StringVar(value="200")  # 默认挑战200次
         self.match_workers_var = tk.StringVar(value="1")   # 默认1线程
+        self.jjtp_card57_var = tk.BooleanVar(value=getattr(parent, 'jjtp_card57_enabled', False))
         self.current_count = 0
         self.tab_index = 0  # 标签索引
         self.saved_device = None  # 保存的设备（用于初始化）
@@ -419,7 +421,34 @@ class DeviceTab(SceneRunnerMixin):
                                           command=self.copy_run_params)
         self.copy_params_btn.pack(side=tk.LEFT, padx=(6, 0))
 
+        self.jjtp_card57_chk = ttk.Checkbutton(
+            params_btns, text="结界退4",
+            variable=self.jjtp_card57_var,
+            style="Card.TCheckbutton",
+            command=self._on_jjtp_card57_toggle,
+        )
+        ToolTip(self.jjtp_card57_chk,
+                "结界突破退4（卡57）开关：\n"
+                "勾选：满9未刷结界时先退4次再清理；\n"
+                "不勾选：跳过退4判定，直接正常清理结界。")
+        self._refresh_jjtp_card57_visibility()
+
         self.on_preset_change(None)
+
+    def _on_jjtp_card57_toggle(self):
+        """设备页快捷切换结界突破退4开关，并同步到设置页与其它标签。"""
+        self.parent.set_jjtp_card57_enabled(self.jjtp_card57_var.get())
+
+    def _refresh_jjtp_card57_visibility(self):
+        """仅在当前场景为「结界突破」时显示「结界退4」开关。"""
+        chk = getattr(self, 'jjtp_card57_chk', None)
+        if chk is None:
+            return
+        if str(self.current_preset_var.get()) == "结界突破":
+            if chk.winfo_manager() != 'pack':
+                chk.pack(side=tk.RIGHT)
+        else:
+            chk.pack_forget()
 
     def _set_run_status(self, running):
         """更新顶部运行状态文字与圆点颜色。"""
@@ -449,6 +478,7 @@ class DeviceTab(SceneRunnerMixin):
                           selectcolor="#fbfbfb",
                           font=('Microsoft YaHei', 9))
                 check.place_forget()
+        self._refresh_jjtp_card57_visibility()
     
     def reset_defaults(self):
         """把运行参数恢复成当前场景的预设默认值。"""

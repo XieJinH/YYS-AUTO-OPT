@@ -53,6 +53,7 @@ class SettingsTab:
         self.settings_close_jiacheng_wait_var = tk.StringVar(value=str(self.parent.close_jiacheng_wait))
         self.settings_dinghao_wait_var = tk.StringVar(value=str(self.parent.dinghao_wait))
         self.settings_huijuan_mode_var = tk.BooleanVar(value=self.parent.huijuan_mode)
+        self.settings_jjtp_card57_var = tk.BooleanVar(value=self.parent.jjtp_card57_enabled)
         self.settings_dj_jinsheng_stop_var = tk.BooleanVar(value=self.parent.dj_jinsheng_stop)
         self.settings_ql_fangqi_var = tk.BooleanVar(value=self.parent.ql_fangqi)
         self.settings_ql_zaici_var = tk.BooleanVar(value=self.parent.ql_zaici)
@@ -293,6 +294,9 @@ class SettingsTab:
             self.settings_link_var)
         self._add_toggle_row(behavior, "绘卷模式", "绘卷玩法使用专用流程。",
             self.settings_huijuan_mode_var)
+        self._add_toggle_row(behavior, "结界突破退4（卡57）",
+            "满9未刷结界时先退4次再清理；未勾选则直接清理，不进行退4判定。",
+            self.settings_jjtp_card57_var)
         self._add_toggle_row(behavior, "斗技段位晋升结束程序",
             "达到晋升段位后停止任务并结束程序。", self.settings_dj_jinsheng_stop_var)
         self._add_toggle_row(behavior, "挑战结束后关闭御魂加成",
@@ -427,11 +431,20 @@ class SettingsTab:
             self._log_change(old, self.parent.close_jiacheng_enabled, msg, msg)
 
     def _apply_mode_toggles(self):
-        """绘卷模式与斗技段位晋升结束程序。"""
+        """绘卷模式、结界突破退4与斗技段位晋升结束程序。"""
         old_huijuan = self.parent.huijuan_mode
         self.parent.huijuan_mode = self.settings_huijuan_mode_var.get()
         self._log_change(old_huijuan, self.parent.huijuan_mode,
                          "绘卷模式已启用", "绘卷模式已关闭")
+
+        old_card57 = self.parent.jjtp_card57_enabled
+        new_card57 = self.settings_jjtp_card57_var.get()
+        self.parent.jjtp_card57_enabled = new_card57
+        for tab in self.parent.tabs:
+            if hasattr(tab, 'jjtp_card57_var') and tab.jjtp_card57_var.get() != new_card57:
+                tab.jjtp_card57_var.set(new_card57)
+        self._log_change(old_card57, new_card57,
+                         "结界突破退4已启用", "结界突破退4已关闭")
 
         old_jinsheng = self.parent.dj_jinsheng_stop
         self.parent.dj_jinsheng_stop = self.settings_dj_jinsheng_stop_var.get()

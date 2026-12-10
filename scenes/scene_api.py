@@ -46,6 +46,7 @@ class SceneOptions:
     """从当前标签页读到的开关与回调，每轮识别前重建。"""
 
     huijuan_mode: bool = False
+    jjtp_card57_enabled: bool = False
     link_enabled: bool = False
     dj_jinsheng_stop: bool = False
     ql_fangqi: bool = False

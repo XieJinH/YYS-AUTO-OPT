@@ -34,7 +34,7 @@ class AutoClickerUI(DialogsMixin):
     def __init__(self, root):
         """构建主窗口：先备好状态与路径，再建 notebook、菜单栏和设备标签页。"""
         self.root = root
-        self.root.title("YYS-AUTOv3.1.1")
+        self.root.title("YYS-AUTO v3.1.2-beta")
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)  # 设置最小尺寸
 
@@ -71,6 +71,9 @@ class AutoClickerUI(DialogsMixin):
         
         # 绘卷模式设置
         self.huijuan_mode = False
+
+        # 结界突破退4（卡57）开关：勾选后才在满9未刷时触发退4
+        self.jjtp_card57_enabled = False
         
         # 斗技段位晋升结束程序设置
         self.dj_jinsheng_stop = False
@@ -390,6 +393,26 @@ class AutoClickerUI(DialogsMixin):
             tab_idx = num - 2  # 2→tabs[0], 3→tabs[1]...
             if 0 <= tab_idx < len(self.tabs):
                 self.notebook.select(tab_idx + 1)  # +1 跳过设置页
+
+    def set_jjtp_card57_enabled(self, enabled, log_change=True):
+        """同步结界突破退4开关到全局状态、设置页与全部设备标签页。"""
+        new_val = bool(enabled)
+        old_val = bool(self.jjtp_card57_enabled)
+        self.jjtp_card57_enabled = new_val
+
+        if hasattr(self, 'settings_tab') and hasattr(self.settings_tab, 'settings_jjtp_card57_var'):
+            if self.settings_tab.settings_jjtp_card57_var.get() != new_val:
+                self.settings_tab.settings_jjtp_card57_var.set(new_val)
+
+        for tab in self.tabs:
+            if hasattr(tab, 'jjtp_card57_var') and tab.jjtp_card57_var.get() != new_val:
+                tab.jjtp_card57_var.set(new_val)
+
+        if log_change and old_val != new_val and self.tabs:
+            msg = "结界突破退4已启用" if new_val else "结界突破退4已关闭"
+            self.tabs[0].log(msg)
+
+        self.save_config()
 
     def setup_ui(self):
         """搭建主界面：notebook → 设置页 → 菜单栏 → 设备标签页 → 刷新设备。"""

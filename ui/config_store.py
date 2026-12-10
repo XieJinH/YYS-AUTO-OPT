@@ -20,6 +20,7 @@ SETTINGS_FIELDS = (
     ("close_jiacheng_wait", "close_jiacheng_wait"),
     ("dinghao_wait", "dinghao_wait"),
     ("huijuan_mode", "huijuan_mode"),
+    ("jjtp_card57_enabled", "jjtp_card57_enabled"),
     ("dj_jinsheng_stop", "dj_jinsheng_stop"),
     ("ql_fangqi", "ql_fangqi"),
     ("ql_zaici", "ql_zaici"),

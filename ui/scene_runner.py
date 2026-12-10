@@ -78,6 +78,7 @@ class SceneRunnerMixin:
         parent = self.parent
         return SceneOptions(
             huijuan_mode=getattr(parent, 'huijuan_mode', False),
+            jjtp_card57_enabled=getattr(parent, 'jjtp_card57_enabled', False),
             link_enabled=getattr(parent, 'link_enabled', False),
             dj_jinsheng_stop=getattr(parent, 'dj_jinsheng_stop', False),
             ql_fangqi=getattr(parent, 'ql_fangqi', False),
