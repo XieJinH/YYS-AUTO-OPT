@@ -1,9 +1,10 @@
 <div align="center">
 
 # YYS-AUTO-OPT
-#原项目来源https://github.com/haixingtaohai/YYS-AUTO
 
 **阴阳师自动化工具 · 基于 OpenCV 模板匹配 + ADB 控制的 Windows 桌面脚本**
+
+> 本项目 fork 自 [haixingtaohai/YYS-AUTO](https://github.com/haixingtaohai/YYS-AUTO)，是基于原版 **V3.1.1** 的个人修改分支，改动清单见 [本分支改动](#本分支改动)。
 
 
 [![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
@@ -16,13 +17,15 @@
 </div>
 
 > ⚠️ **本项目仅供学习交流与个人研究使用，严禁任何形式的商业用途。** 使用前请先阅读 [免责声明](#免责声明)。
->大部分文档和备注都是AI写的，实际功能可能和文档与注释的不一样，请自行判断。
+>
+> 大部分文档和备注都是 AI 写的，实际功能可能与文档、注释不一致，请自行判断。
 
 ---
 
 ## 📖 目录
 
 - [项目简介](#项目简介)
+- [本分支改动](#本分支改动)
 - [功能特性](#功能特性)
 - [场景一览](#场景一览)
 - [界面与快捷键](#界面与快捷键)
@@ -32,7 +35,6 @@
 - [配置文件](#配置文件)
 - [工作原理](#工作原理)
 - [性能与加速](#性能与加速)
-- [开发辅助工具](#开发辅助工具)
 - [常见问题](#常见问题)
 - [更新日志](#更新日志)
 - [反馈与交流](#反馈与交流)
@@ -43,7 +45,7 @@
 
 ## 项目简介
 
-YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过 **ADB** 与安卓模拟器通信，用 **OpenCV 模板匹配**识别游戏画面，再以模拟点击 / 滑动的方式完成刷图、组队、爬塔等重复性日常操作。
+本项目是 [YYS-AUTO](https://github.com/haixingtaohai/YYS-AUTO) 的个人修改分支，一个用 Python 编写的阴阳师手游自动化工具。它通过 **ADB** 与安卓模拟器通信，用 **OpenCV 模板匹配**识别游戏画面，再以模拟点击 / 滑动的方式完成刷图、组队、爬塔等重复性日常操作。
 
 整套程序为零外部 GUI 依赖的桌面应用：界面用 Python 内置的 Tkinter，识别与通信全部通过 `subprocess` 调用自带 ADB 完成，开箱即用。多标签运行时，困28 队长完成任务或异常中止会自动带停唯一的困28 队员标签，减少看守。识别引擎支持通用模板：jujue（拒绝）、cgw（超鬼王门票掉落确认）、dinghao（顶号）在全部场景生效。
 
@@ -52,11 +54,36 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 | 当前版本 | **v3.1.2-beta**（2026-12-10） |
 | 场景预设 | **14** 个 |
 | 模板图片 | **156** 张 |
-| 代码行数 | 约 7300 行 |
+| 代码行数 | 约 5800 行 |
 | 运行平台 | Windows（Python 3.8+，兼容 3.11） |
 | 多设备 | 支持，每个标签页独立线程控制一台模拟器 |
 
-> 本仓库为基于原版 `YYS-AUTO V3.1.1` 的个人修改分支，保留原版 UI 风格，主要新增了**结界突破退4（卡57）可选开关**并优化了结界突破的锁定识别与异常处理逻辑。
+---
+
+## 本分支改动
+
+相对原版 `V3.1.1` 的全部改动如下。
+
+### 新增功能
+
+- **结界突破退4（卡57）开关** —— 配置项 `jjtp_card57_enabled`，**默认关闭**，持久化到 `config.json`。设置页「功能开关 → 任务行为」与设备控制页的「结界退4」勾选框双向实时同步；设备页的勾选框**仅在选中「结界突破」场景时显示**。
+- 未勾选时完全跳过退4判定，直接按普通模式清理结界；勾选后仅在识别到满 9 未刷（`pg0.png`）时触发退4。
+
+### 逻辑修复
+
+- **修复退4死循环**：原版只在两个位置间来回点击，现改为 1~9 号结界先随机抽 2 个、再从剩余 7 个中抽 2 个（共 4 个不重复位置），其余 5 个作为备用槽位，某格未弹出「进攻」时自动顺延补抽。
+- **退4 拆成五阶段状态机**：`unlock → pick_slot → wait_jingong → wait_exit → lock`，用 `jjtp_card57_done` 防重入；主界面未识别到锁图标时直接跳过，不再原地空转。
+- **锁阵容判定改为双模板精确区分**：`weisuoding.png`（未锁）/ `yisuoding.png`（已锁）替代原来的单图反推，两图同框时取置信度更高者。
+- **新增准备兜底模板**：`zhunbei.png` / `zhunbei2.png`，未锁阵容误入战斗时自动点击右下角准备 / 开始按钮。
+- **移除冗余校验**：删除原 `LOCK_VERIFY_TIMES = 3`（连续 3 轮确认）与 `LOCK_MAX_CLICKS = 6`（最多点 6 次）的重复锁定校验。
+
+### 界面与版本
+
+- 保持原版 Tkinter 原生 UI 风格与布局，仅版本号升级至 `v3.1.2-beta`（窗口标题、关于对话框、更新日志同步）。
+
+### 已知限制
+
+- 退4 相关识别只适配 **简约主题** 与 **流焰蝶舞** 皮肤；换用其他皮肤时 `tuichu.png` / 锁阵容图标可能认不到，需自行在 `png/jjtp/` 下替换对应模板（文件名不要改）。
 
 ---
 
@@ -153,7 +180,7 @@ YYS-AUTO 是一个用 Python 编写的阴阳师手游自动化工具。它通过
 ## 项目结构
 
 ```
-yys-auto/
+YYS-AUTO-OPT/
 ├── main.py                  # 启动入口：sys.path、进程标识、图标、主窗口
 ├── paths.py                 # 路径常量（全部由 ROOT_DIR 推导）
 ├── presets.py               # 14 个场景预设表
@@ -163,7 +190,8 @@ yys-auto/
 ├── notification.py          # Windows Toast 系统通知
 ├── wav.py                   # 提示音设置与播放
 ├── config.json              # 持久化配置（运行时生成）
-├── usage_records.json       # 各场景累计运行时长
+├── usage_records.json       # 各场景累计运行时长（运行时生成）
+├── .gitignore               # 忽略缓存 / 运行配置 / 日志
 ├── icon.ico                 # 程序图标
 ├── 运行程序.lnk              # Windows 快捷方式
 ├── 清除程序数据.bat          # 清除配置（删除 config.json）
@@ -185,14 +213,8 @@ yys-auto/
 │   ├── yyh.py / htdr.py / sj.py / dy.py / dj.py / dg.py
 │   ├── k28.py / k281.py / k280.py / yjsl.py / jjtp.py
 │   ├── yl.py / ql.py / hdpt.py
+│   ├── cgw.py               # 通用：超鬼王门票掉落确认
 │   └── guanbijiacheng.py / dinghao.py / zoushen.py
-│
-├── tools/                   # 开发辅助脚本（不参与运行）
-│   ├── scene_parity.py      # 场景行为对比测试
-│   ├── smoke_ui.py          # 界面构造冒烟 + 路径回归检查
-│   ├── check_imports.py     # 未使用 import / 重复定义检查
-│   ├── find_dead_code.py    # return 之后的死代码检查
-│   └── comment_ratio.py     # 注释密度统计
 │
 ├── png/                     # 模板图片（156 张，按场景分目录）
 │   ├── cgw.png              # 通用：超鬼王门票掉落确认
@@ -353,20 +375,6 @@ bat\install.bat
 
 ---
 
-## 开发辅助工具
-
-`tools/` 目录下的脚本供开发与回归使用，不参与程序运行：
-
-| 脚本 | 用途 |
-| :--- | :--- |
-| `scene_parity.py` | 场景行为对比测试，校验重构前后的场景输出是否一致 |
-| `smoke_ui.py` | 界面构造冒烟测试 + 路径回归检查 |
-| `check_imports.py` | 检查未使用的 import 与重复定义 |
-| `find_dead_code.py` | 检查 `return` 之后的死代码 |
-| `comment_ratio.py` | 统计注释密度 |
-
----
-
 ## 常见问题
 
 <details>
@@ -398,7 +406,7 @@ bat\install.bat
 <details>
 <summary><b>日志文件在哪里？</b></summary>
 
-`logs/` 目录下按时间戳生成三类日志：`GUIlog_*.log`（界面与运行逻辑）、`adb_*.log`（ADB 命令）、`image_*.log`（识图结果与性能统计）。默认不记录，需在菜单栏开启。
+`logs/` 目录下按时间戳生成三类日志：`GUIlog_*.log`（界面与运行逻辑）、`adb_*.log`（ADB 命令）、`image_*.log`（识图结果与性能统计）。默认不记录，需在设置页「日志与更新」中开启。
 </details>
 
 <details>
@@ -424,9 +432,8 @@ bat\install.bat
 
 ## 反馈与交流
 
-- **QQ 交流群**：`647871264`（群内 @群主）
-- **邮箱**：`haixingtaohai@163.com`
-- **GitHub Issues**：[haixingtaohai/YYS-AUTO/issues](https://github.com/haixingtaohai/YYS-AUTO/issues)
+- **本分支 Issues**：[XieJinH/YYS-AUTO-OPT/issues](https://github.com/XieJinH/YYS-AUTO-OPT/issues)
+- **上游原版**：[haixingtaohai/YYS-AUTO](https://github.com/haixingtaohai/YYS-AUTO) —— 原作者的联系方式（QQ 群 `647871264`、邮箱 `haixingtaohai@163.com`）见上游仓库
 
 提交 Bug 时，请附上程序版本、场景名称、问题现象，以及 `logs/` 下对应的日志片段，会更容易定位问题。
 
