@@ -4,6 +4,9 @@
 has_recorded_challenge —— 同一轮里出现多个 boss/putong 时只有第一个计入次数。
 
 和 k28 一样，"连续点击挑战 4 次未识别到奖励"的计数是函数内局部量，每次调用从 0 开始。
+
+宝箱（``baoxiang.png``）刷在探索界面上、与妖气封印同一位置，不是副本内的宝藏
+（``baozang.png``）；按识别到的实际坐标点击，不计挑战次数。
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ CHALLENGE_NAMES = ('putong', 'boss')
 CLICKABLE_NAMES = ('boss', 'jinru', 'putong', 'yaoqing')
 # 点击预设坐标的奖励类图片
 REWARD_NAMES = ('jiangli', 'jianglik28', 'shengli')
+# 探索界面上刷出的宝箱（与妖气封印同位置），点开领取，不计挑战次数
+CHEST_NAMES = ('baoxiang',)
 
 
 def handle_scene(ctx):
@@ -66,6 +71,13 @@ def handle_scene(ctx):
 
         if 'ssl' in name_lower:
             click_xy(recognizer, 46, 31)
+            state.consecutive_challenge = 0
+            continue
+
+        # 宝箱：刷在探索界面（妖气封印位置），按实际识别坐标点击
+        if any(x in name_lower for x in CHEST_NAMES):
+            log("识别到宝箱，点击领取")
+            click_center(recognizer, r)
             state.consecutive_challenge = 0
             continue
 

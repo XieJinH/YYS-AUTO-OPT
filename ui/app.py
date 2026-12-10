@@ -99,6 +99,11 @@ class AutoClickerUI(DialogsMixin):
         self.zoushen_duration_min = 5       # 随机暂停持续时间起始值（秒）
         self.zoushen_duration_max = 15      # 随机暂停持续时间最终值（秒）
         self.zoushen_whitelist = []         # 随机暂停白名单场景（白名单内场景不触发随机暂停）
+
+        # 定时停止（北京时间）：启用后在指定时段内暂停识别与点击
+        self.schedule_enabled = False       # 默认关闭
+        self.schedule_start = "02:00"       # 停止时段开始（HH:MM）
+        self.schedule_end = "08:00"         # 停止时段结束（HH:MM），早于开始时间表示跨零点
         
         # ADB设置
         self.adb_ip = "127.0.0.1"
@@ -345,11 +350,6 @@ class AutoClickerUI(DialogsMixin):
         help_menu.add_command(label="打开使用说明文档", command=self._open_doc_folder)
         help_menu.add_command(label="快捷键说明", command=self._show_shortcuts)
         help_menu.add_command(label="UU远程官网", command=self._open_uu_remote)
-        # Bug反馈二级菜单
-        bug_menu = tk.Menu(help_menu, tearoff=False)
-        bug_menu.add_command(label="复制QQ交流群号", command=self.settings_tab._copy_qq_group)
-        bug_menu.add_command(label="复制作者邮箱", command=self.settings_tab._copy_email)
-        help_menu.add_cascade(label="Bug反馈与建议", menu=bug_menu)
         help_menu.add_command(label="关于 YYS-AUTO", command=self._show_about)
         menubar.add_cascade(label="帮助(H)", menu=help_menu, underline=3)
 

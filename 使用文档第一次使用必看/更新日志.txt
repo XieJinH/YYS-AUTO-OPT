@@ -1,8 +1,6 @@
-yys-auto 更新日志
+YYS-AUTO 更新日志
 
-Bug 反馈渠道
-1. 交流群内 @群主
-2. 邮箱 haixingtaohai@163.com
+问题反馈：https://github.com/XieJinH/YYS-AUTO-OPT/issues
 
 v3.1.2-beta	(2026年12月10日)
 新增结界突破退4（卡57）开关（默认关闭），持久化保存到 config.json，设置页与设备页双向同步

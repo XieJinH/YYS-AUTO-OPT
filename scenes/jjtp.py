@@ -3,11 +3,10 @@
 包含两套模式：
 
 - **退4卡57模式（card57）**：仅在满 9 未刷（识别到 ``pg0.png``）且本轮尚未退4时触发。
-  1. 退4前单次检测 ``weisuoding.png`` / ``yisuoding.png``：
-     未锁直接开始选点；已锁则点击一次解锁后直接开始选点，不进行多次验证。
-  2. 从 1~9 号结界位置先随机抽取 2 个，再从剩余 7 个中随机抽取 2 个（共 4 个不重复位置），
+  1. 从 1~9 号结界位置先随机抽取 2 个，再从剩余 7 个中随机抽取 2 个（共 4 个不重复位置），
      依次点击位置 -> 点击 ``jingong`` -> 进战后点击 ``tuichu``/``tuichu2`` 退出并跳过失败结算。
-  3. 满足 4 次退出后单次检测锁定状态：已锁直接清票，未锁点击一次锁定后直接切入清票。
+  2. 满足 4 次退出后直接结束退4，切入 1~9 随机清票。
+  3. 全程不检测、不切换阵容锁定状态：退4 速度足够快时无需靠锁阵容拦截，少一道检测流程。
 - **普通清票模式**：从 1~9 号位置随机抽取顺序清票；若任务开始时已有被攻破的结界
   （未出现 ``pg0``），则跳过退4直接清票，直到满 9 打完刷新列表再次出现 ``pg0`` 才触发退4。
 
@@ -56,8 +55,6 @@ SLOT_POSITIONS = (
 class Flags(NamedTuple):
     """一轮识别结果的分类汇总。"""
 
-    has_weisuoding: bool
-    has_yisuoding: bool
     has_jiangli: bool
     has_numbers: bool
     has_tansuo: bool
@@ -71,31 +68,13 @@ class Flags(NamedTuple):
     has_zhunbei: bool
 
 
-def _resolve_lock_flags(results):
-    """根据 weisuoding / yisuoding 精确判定锁阵容状态，两者同框时取置信度更高者。"""
-    wei_conf = max(
-        (r.get('confidence', 1.0) for r in results if 'weisuoding' in r['name'].lower()),
-        default=None,
-    )
-    yi_conf = max(
-        (r.get('confidence', 1.0) for r in results if 'yisuoding' in r['name'].lower()),
-        default=None,
-    )
-    if wei_conf is not None and yi_conf is not None:
-        return wei_conf >= yi_conf, yi_conf > wei_conf
-    return wei_conf is not None, yi_conf is not None
-
-
 def detect(results):
     """把识别结果归类成若干布尔标志。"""
     def has(*keywords):
         """结果里是否出现任一关键字。"""
         return any(k in r['name'].lower() for k in keywords for r in results)
 
-    has_weisuoding, has_yisuoding = _resolve_lock_flags(results)
     return Flags(
-        has_weisuoding=has_weisuoding,
-        has_yisuoding=has_yisuoding,
         has_jiangli=has('jiangli', 'shengli'),
         has_numbers=any(r['name'].lower() in NUMBER_TEMPLATES for r in results),
         has_tansuo=has('tansuo'),
@@ -221,7 +200,7 @@ def _maybe_enter_card57(ctx, flags):
         return
     plan, backups = _build_retreat_plan()
     recognizer.jjtp_card57_mode = True
-    recognizer.jjtp_card57_phase = 'unlock'
+    recognizer.jjtp_card57_phase = 'pick_slot'
     recognizer.jjtp_retreat_count = 0
     recognizer.jjtp_retreat_plan = plan
     recognizer.jjtp_retreat_backups = backups
@@ -240,33 +219,6 @@ def _next_retreat_slot(recognizer):
     if recognizer.jjtp_retreat_backups:
         return recognizer.jjtp_retreat_backups.pop(0)
     return None
-
-
-def _handle_card57_unlock(recognizer, log, results, flags):
-    """退4前置阶段：单次检测锁定状态，未锁直接退4，已锁点击一次解锁后直接退4。"""
-    if flags.has_weisuoding:
-        log("阵容未锁定，开始抽取结界退4")
-        recognizer.jjtp_card57_phase = 'pick_slot'
-        _handle_card57_pick_slot(recognizer, log, results, flags)
-        return
-
-    if flags.has_yisuoding:
-        log("检测到已锁定阵容，点击解锁并开始退4")
-        click_center_in_results(recognizer, results, 'yisuoding')
-        recognizer.jjtp_card57_phase = 'pick_slot'
-        recognizer.skip_sleep = 0.6
-        return
-
-    if flags.has_shibai:
-        click_xy(recognizer)
-        recognizer.skip_sleep = 0.5
-        return
-
-    # 已在结界突破主界面但未识别到锁定图标，直接进入选点避免死循环
-    if flags.has_pg0 or flags.has_numbers:
-        log("未识别到锁定图标（weisuoding/yisuoding），直接开始抽取结界退4")
-        recognizer.jjtp_card57_phase = 'pick_slot'
-        _handle_card57_pick_slot(recognizer, log, results, flags)
 
 
 def _handle_card57_pick_slot(recognizer, log, results, flags):
@@ -290,14 +242,15 @@ def _handle_card57_pick_slot(recognizer, log, results, flags):
         return
 
     if recognizer.jjtp_retreat_count >= RETREAT_TARGET:
-        recognizer.jjtp_card57_phase = 'lock'
+        log("退4次数已满足，转入1~9随机清票")
+        _finish_card57(recognizer)
         recognizer.skip_sleep = 0.5
         return
 
     slot = _next_retreat_slot(recognizer)
     if slot is None:
-        log("退4可用位置已耗尽，转入锁阵容阶段")
-        recognizer.jjtp_card57_phase = 'lock'
+        log("退4可用位置已耗尽，转入1~9随机清票")
+        _finish_card57(recognizer)
         return
 
     recognizer.jjtp_retreat_current_slot = slot
@@ -346,8 +299,8 @@ def _complete_one_retreat(recognizer, log):
     recognizer.jjtp_wait_exit_rounds = 0
     log(f"已完成退4进度: {recognizer.jjtp_retreat_count}/{RETREAT_TARGET}")
     if recognizer.jjtp_retreat_count >= RETREAT_TARGET:
-        log("退4次数已满足，开始锁定阵容")
-        recognizer.jjtp_card57_phase = 'lock'
+        log("退4次数已满足，转入1~9随机清票")
+        _finish_card57(recognizer)
     else:
         recognizer.jjtp_card57_phase = 'pick_slot'
     recognizer.skip_sleep = 0.8
@@ -397,8 +350,8 @@ def _handle_card57_wait_exit(recognizer, log, results, flags):
         return
 
     if recognizer.jjtp_wait_exit_rounds >= WAIT_EXIT_LIMIT:
-        log("等待退出超时，结束退4模式并转入锁阵容")
-        recognizer.jjtp_card57_phase = 'lock'
+        log("等待退出超时，结束退4模式并转入1~9随机清票")
+        _finish_card57(recognizer)
         recognizer.jjtp_wait_exit_rounds = 0
 
 
@@ -410,33 +363,6 @@ def _finish_card57(recognizer):
     _reset_clear_queue(recognizer)
 
 
-def _handle_card57_lock(recognizer, log, results, flags):
-    """退4完成后单次检测锁定状态：已锁直接清票，未锁点击一次锁定后直接清票。"""
-    if flags.has_shibai or flags.has_jiangli:
-        click_xy(recognizer)
-        recognizer.skip_sleep = 0.6
-        return
-
-    if flags.has_yisuoding:
-        log("退4完成且阵容已锁定，开始1~9随机清票")
-        _finish_card57(recognizer)
-        recognizer.skip_sleep = 0.5
-        return
-
-    if flags.has_weisuoding:
-        log("退4完成，点击锁定阵容并开始1~9随机清票")
-        click_center_in_results(recognizer, results, 'weisuoding')
-        _finish_card57(recognizer)
-        recognizer.skip_sleep = 0.6
-        return
-
-    # 已回到结界突破主界面但未识别到锁定图标，直接切入清票避免死循环
-    if flags.has_pg0 or flags.has_numbers:
-        log("退4完成，未识别到锁定图标（weisuoding/yisuoding），直接开始1~9随机清票")
-        _finish_card57(recognizer)
-        recognizer.skip_sleep = 0.5
-
-
 def _handle_card57_mode(ctx, results, flags):
     """推进退4卡57状态机，期间不穿透到普通模式。"""
     recognizer = ctx.recognizer
@@ -444,16 +370,12 @@ def _handle_card57_mode(ctx, results, flags):
     phase = recognizer.jjtp_card57_phase
 
     try:
-        if phase == 'unlock':
-            _handle_card57_unlock(recognizer, log, results, flags)
-        elif phase == 'pick_slot':
+        if phase == 'pick_slot':
             _handle_card57_pick_slot(recognizer, log, results, flags)
         elif phase == 'wait_jingong':
             _handle_card57_wait_jingong(recognizer, log, results, flags)
         elif phase == 'wait_exit':
             _handle_card57_wait_exit(recognizer, log, results, flags)
-        elif phase == 'lock':
-            _handle_card57_lock(recognizer, log, results, flags)
         else:
             _reset_card57_active(recognizer)
     except Exception as exc:
@@ -487,12 +409,6 @@ def _handle_normal_mode(ctx, results, flags):
         recognizer.click(30, 37)
         return 0, False, True
 
-    # 仅在识别到未锁定时点击锁定，已锁定（yisuoding）直接继续清票
-    if flags.has_weisuoding:
-        if click_center_in_results(recognizer, results, 'weisuoding'):
-            recognizer.skip_sleep = 0.6
-            return 0, False, True
-
     if flags.has_jiangli:
         click_xy(recognizer)
         recognizer.jjtp_clear_current_slot = None
@@ -519,11 +435,11 @@ def _handle_normal_mode(ctx, results, flags):
         return 0, False, True
 
     # 在结界突破主界面且未弹出进攻时，从 1~9 随机位置选点清票
-    if flags.has_numbers or flags.has_pg0 or flags.has_yisuoding:
+    if flags.has_numbers or flags.has_pg0:
         _pick_random_clear_slot(recognizer, log)
         return 0, False, True
 
-    # 兜底：若偶发未锁进入战斗界面，点击右下角准备按钮
+    # 兜底：意外停在战斗准备界面时，点击右下角准备按钮
     if flags.has_zhunbei:
         if click_center_in_results(recognizer, results, 'zhunbei'):
             return 0, False, True
@@ -613,6 +529,6 @@ def handle_no_recognition(ctx):
     if recognizer.jjtp_card57_mode and recognizer.jjtp_card57_phase == 'wait_exit':
         recognizer.jjtp_wait_exit_rounds += 1
         if recognizer.jjtp_wait_exit_rounds >= WAIT_EXIT_LIMIT:
-            ctx.log("退4等待退出画面超时，转入锁阵容阶段")
-            recognizer.jjtp_card57_phase = 'lock'
+            ctx.log("退4等待退出画面超时，转入1~9随机清票")
+            _finish_card57(recognizer)
             recognizer.jjtp_wait_exit_rounds = 0

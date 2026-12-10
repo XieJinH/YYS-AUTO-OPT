@@ -34,6 +34,9 @@ SETTINGS_FIELDS = (
     ("zoushen_duration_min", "zoushen_duration_min"),
     ("zoushen_duration_max", "zoushen_duration_max"),
     ("zoushen_whitelist", "zoushen_whitelist"),
+    ("schedule_enabled", "schedule_enabled"),
+    ("schedule_start", "schedule_start"),
+    ("schedule_end", "schedule_end"),
     ("adb_ip", "adb_ip"),
     ("adb_port", "adb_port"),
 )

@@ -6,6 +6,9 @@
 - 连续点击挑战 4 次未识别到奖励判为异常；这个计数是**函数内局部量**，每次调用
   都从 0 开始，不跨轮累积
 
+宝箱（``baoxiang.png``）与宝藏（``baozang.png``）是两张不同的模板：宝箱是战斗
+结束后偶发刷出的红色宝箱，点开领取即可，不计挑战次数、不改变任务计数。
+
 绘卷模式下识别到 30q 会切换到结界突破场景。
 """
 
@@ -30,6 +33,8 @@ CHALLENGE_NAMES = ('putong', 'boss')
 CLICKABLE_NAMES = ('boss', 'putong', 'tansuo', 'xuanze')
 # 点击预设坐标的奖励类图片
 REWARD_NAMES = ('jiangli', 'shengli', 'jianglik28')
+# 战斗结束后偶发刷出的宝箱：点开领取，不计挑战次数
+CHEST_NAMES = ('baoxiang',)
 # 切到结界突破的场景名
 SWITCH_TARGET = "结界突破"
 
@@ -81,6 +86,14 @@ def handle_scene(ctx):
 
         # boss 和 putong 同时出现时只处理 boss
         if has_boss and has_putong and 'putong' in name_lower:
+            continue
+
+        # 宝箱：战斗结束后偶发刷出，点开领取，不计挑战次数
+        if any(x in name_lower for x in CHEST_NAMES):
+            log("识别到宝箱，点击领取")
+            click_center(recognizer, r)
+            state.consecutive_challenge = 0
+            consecutive_putong_boss = 0
             continue
 
         if 'baozang' in name_lower:

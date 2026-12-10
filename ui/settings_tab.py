@@ -1,6 +1,6 @@
 """设置标签页：左侧分类导航 + 右侧设置面板。
 
-所有设置集中在本页：功能开关、设备连接、提示音与通知、随机暂停、日志与更新。
+所有设置集中在本页：功能开关、设备连接、提示音与通知、随机暂停、定时停止、日志与更新。
 原菜单栏「设置(T)」中的功能项、日志操作和软件更新入口都已并入这里。
 """
 
@@ -17,7 +17,7 @@ import wav
 from adb import get_gui_logger, set_logging_enabled
 from image_recognizer import ImageRecognizer
 from notification import set_notify_enabled, test_complete, test_error
-from scenes import zoushen
+from scenes import schedule, zoushen
 from ui.widgets import ToolTip
 
 gui_logger = get_gui_logger()
@@ -28,7 +28,8 @@ NAV_ITEMS = (
     ("adb", "设备连接", "ADB 连接地址、常用端口与连接操作"),
     ("notify", "提示音与通知", "任务结束时的声音与 Windows 系统通知"),
     ("zoushen", "随机暂停", "模拟真实玩家无法一直盯着屏幕的行为"),
-    ("misc", "日志与更新", "日志记录、软件更新与问题反馈"),
+    ("schedule", "定时停止", "按北京时间在指定时段自动暂停与恢复"),
+    ("misc", "日志与更新", "日志记录与软件更新"),
 )
 
 # 设置页配色：白色页面，灰色区域使用原生 ttk 背景色
@@ -65,6 +66,7 @@ class SettingsTab:
 
         # 随机暂停状态设置
         zoushen.create_variables(self)
+        schedule.create_variables(self)
 
     # ---------------------------- 通用控件 ----------------------------
 
@@ -229,6 +231,7 @@ class SettingsTab:
             "adb": self._create_adb_panel(),
             "notify": self._create_notify_panel(),
             "zoushen": self._create_zoushen_panel(),
+            "schedule": self._create_schedule_panel(),
             "misc": self._create_misc_panel(),
         }
         self._canvas.bind("<MouseWheel>", self._on_mousewheel)
@@ -341,6 +344,12 @@ class SettingsTab:
         zoushen.create_section(self, panel)
         return panel
 
+    def _create_schedule_panel(self):
+        """定时停止面板。"""
+        panel = self._new_panel()
+        schedule.create_section(self, panel)
+        return panel
+
     def _create_misc_panel(self):
         """日志与更新面板。"""
         panel = self._new_panel()
@@ -353,17 +362,12 @@ class SettingsTab:
             "清空日志会删除日志目录下所有 .log 文件。",
             [("打开日志文件夹", self._open_log_folder), ("清空日志", self._clear_logs)])
 
-        update_group = self._create_group(panel, "软件更新", "网盘提取密码：62m8。")
-        self._add_buttons_row(update_group, "网盘更新", "打开网盘下载最新版本。",
-            [("复制网盘密码", self._copy_password), ("打开更新页", self._open_update_link)])
+        update_group = self._create_group(panel, "软件更新",
+            "版本发布在 GitHub Releases，可直接下载最新打包版本。")
         self._add_buttons_row(update_group, "GitHub 仓库", "查看源码、提交 Issue。",
             [("打开仓库", self._open_github)])
-
-        feedback_group = self._create_group(panel, "问题反馈",
-            "遇到问题可复制群号或邮箱联系作者。")
-        self._add_buttons_row(feedback_group, "Bug 反馈与建议",
-            "复制 QQ 交流群号 647871264 或作者邮箱。",
-            [("复制QQ群号", self._copy_qq_group), ("复制邮箱", self._copy_email)])
+        self._add_buttons_row(update_group, "版本发布", "查看更新说明并下载最新版本。",
+            [("打开 Releases", self._open_releases)])
         return panel
 
     # ---------------------------- 契灵联动 ----------------------------
@@ -485,6 +489,7 @@ class SettingsTab:
         self._apply_logging()
         self._apply_notify()
         zoushen.apply_settings(self)
+        schedule.apply_settings(self)
 
         self.parent.save_config()
 
@@ -701,13 +706,6 @@ class SettingsTab:
         if len(self.parent.tabs) > 0:
             self.parent.tabs[0].log(f"已清空 {cleared} 个日志文件")
 
-    def _copy_password(self):
-        """复制网盘密码到剪贴板。"""
-        gui_logger.info("[设置] 点击按钮: 复制网盘密码")
-        self.parent.root.clipboard_clear()
-        self.parent.root.clipboard_append("62m8")
-        self.parent.root.update()
-
     def _open_url(self, url, action):
         """用系统默认浏览器打开链接。
 
@@ -722,24 +720,10 @@ class SettingsTab:
             if len(self.parent.tabs) > 0:
                 self.parent.tabs[0].log(f"打开链接失败: {e}")
 
-    def _open_update_link(self):
-        """打开网盘更新页。"""
-        self._open_url("https://wwbet.lanzoum.com/b00ct17efa", "更新软件")
-
     def _open_github(self):
         """打开 GitHub 仓库页。"""
-        self._open_url("https://github.com/haixingtaohai/YYS-AUTO", "打开GitHub仓库")
+        self._open_url("https://github.com/XieJinH/YYS-AUTO-OPT", "打开GitHub仓库")
 
-    def _copy_qq_group(self):
-        """复制 QQ 群号到剪贴板。"""
-        gui_logger.info("[设置] 点击按钮: 复制QQ群号")
-        self.parent.root.clipboard_clear()
-        self.parent.root.clipboard_append("647871264")
-        self.parent.root.update()
-
-    def _copy_email(self):
-        """复制作者邮箱到剪贴板。"""
-        gui_logger.info("[设置] 点击按钮: 复制作者邮箱")
-        self.parent.root.clipboard_clear()
-        self.parent.root.clipboard_append("haixingtaohai@163.com")
-        self.parent.root.update()
+    def _open_releases(self):
+        """打开 GitHub Releases 发布页。"""
+        self._open_url("https://github.com/XieJinH/YYS-AUTO-OPT/releases", "打开Releases")

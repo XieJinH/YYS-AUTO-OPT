@@ -13,7 +13,7 @@ import tkinter as tk
 
 import wav
 from adb import get_gui_logger
-from scenes import dinghao, guanbijiacheng, zoushen
+from scenes import dinghao, guanbijiacheng, schedule, zoushen
 from scenes.registry import (
     ALWAYS_NOTIFY_NO_RECOGNITION,
     NO_RECOGNITION_THRESHOLD,
@@ -345,6 +345,10 @@ class SceneRunnerMixin:
 
         try:
             while self.running:
+                # 定时停止：处于停止时段时原地等待，时段结束自动恢复
+                if schedule.handle(self):
+                    break
+
                 # 随机暂停状态：模拟玩家离开，暂停当前标签页的识别与点击
                 if zoushen.handle(self):
                     break  # 暂停期间被停止/重启ADB，走循环末尾既有的解锁收尾

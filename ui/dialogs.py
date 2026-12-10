@@ -102,11 +102,6 @@ class DialogsMixin:
         info_frame = tk.Frame(top, bg="#f8f8f8", padx=20, pady=12)
         info_frame.pack(fill=tk.X, padx=25, pady=(8, 0))
 
-        ttk.Label(info_frame, text="交流群", font=('Microsoft YaHei', 8), foreground="#aaa").pack()
-        tk.Label(info_frame, text="647871264", font=('Microsoft YaHei', 12, 'bold'), fg="#2196F3", bg="#f8f8f8", cursor="hand2").pack(pady=(0, 6))
-
-        ttk.Label(info_frame, text="", font=('Microsoft YaHei', 1)).pack()  # 间距
-
         ttk.Label(info_frame, text="制作者", font=('Microsoft YaHei', 8), foreground="#aaa").pack()
         tk.Label(info_frame, text="凌ling妻", font=('Microsoft YaHei', 11, 'bold'), fg="#333", bg="#f8f8f8").pack(pady=(0, 2))
 
