@@ -1,11 +1,16 @@
-YYS-AUTO 更新日志
+YYS-AUTO-OPT 更新日志（本分支）
+
+本文件记录本分支 YYS-AUTO-OPT 的改动；fork 点之前的版本条目沿用上游原版记录，未作删改，便于对照。
+上游原版：https://github.com/haixingtaohai/YYS-AUTO
 
 问题反馈：https://github.com/XieJinH/YYS-AUTO-OPT/issues
 
 v3.1.2-beta	(2026年12月10日)
 新增结界突破退4（卡57）开关（默认关闭），持久化保存到 config.json，设置页与设备页双向同步
 设备控制页「结界退4」快捷开关仅在选择「结界突破」场景时显示
-优化结界突破逻辑：采用未锁定/已锁定双模板（weisuoding.png / yisuoding.png）与新增准备模板，完善锁定状态流转及主界面卡死兜底
+重写退4取位逻辑：1~9 号位置先随机抽 2 个、再从剩余 7 个中抽 2 个（共 4 个不重复位置），其余 5 个作备用槽位，某格未弹出「进攻」时自动顺延；修复原版在两点之间来回点击的死循环
+退4 精简为三阶段状态机（pick_slot → wait_jingong → wait_exit），去掉解锁/上锁阶段与 weisuoding.png / yisuoding.png 识别，全程不锁阵容
+新增准备兜底模板 zhunbei.png / zhunbei2.png，意外停在战斗准备界面时自动点击准备/开始
 保持原版 UI 界面风格
 
 V3.1.1	(2026年12月10日)
