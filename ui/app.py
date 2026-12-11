@@ -34,7 +34,7 @@ class AutoClickerUI(DialogsMixin):
     def __init__(self, root):
         """构建主窗口：先备好状态与路径，再建 notebook、菜单栏和设备标签页。"""
         self.root = root
-        self.root.title("YYS-AUTO v3.1.2-beta")
+        self.root.title("YYS-AUTO-OPT v3.1.2-beta")
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)  # 设置最小尺寸
 
@@ -350,7 +350,7 @@ class AutoClickerUI(DialogsMixin):
         help_menu.add_command(label="打开使用说明文档", command=self._open_doc_folder)
         help_menu.add_command(label="快捷键说明", command=self._show_shortcuts)
         help_menu.add_command(label="UU远程官网", command=self._open_uu_remote)
-        help_menu.add_command(label="关于 YYS-AUTO", command=self._show_about)
+        help_menu.add_command(label="关于 YYS-AUTO-OPT", command=self._show_about)
         menubar.add_cascade(label="帮助(H)", menu=help_menu, underline=3)
 
         self.root.config(menu=menubar)

@@ -1,4 +1,4 @@
-"""YYS-AUTO 启动入口。
+"""YYS-AUTO-OPT 启动入口。
 
 这里只做三件事：把项目根目录放进 sys.path、设置 Windows 进程标识与图标、
 启动主窗口。界面逻辑在 ui/ 包里：
@@ -61,7 +61,7 @@ def _show_fatal_error(message):
     if os.name == 'nt':
         try:
             ctypes.windll.user32.MessageBoxW(
-                None, str(message), "YYS-AUTO 启动失败", 0x10
+                None, str(message), "YYS-AUTO-OPT 启动失败", 0x10
             )
             return
         except Exception:
