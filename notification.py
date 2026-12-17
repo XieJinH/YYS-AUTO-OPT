@@ -14,7 +14,7 @@ except ImportError:
 
 # 应用名称和标识
 _APP_NAME = "YYS-AUTO-OPT"
-_APP_ID = "yysauto.application.v3.1.2-beta"
+_APP_ID = "yysauto.application.v1.0.2-beta"
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _ICON_PATH = os.path.join(_BASE_DIR, "icon.ico")
 
