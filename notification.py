@@ -5,6 +5,7 @@
 import os
 import sys
 import subprocess
+import version
 
 try:
     from winotify import Notification, audio
@@ -13,8 +14,8 @@ except ImportError:
     _HAS_WINOTIFY = False
 
 # 应用名称和标识
-_APP_NAME = "YYS-AUTO-OPT"
-_APP_ID = "yysauto.application.v1.0.2-beta"
+_APP_NAME = version.APP_NAME
+_APP_ID = version.APP_USER_MODEL_ID
 _BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 _ICON_PATH = os.path.join(_BASE_DIR, "icon.ico")
 

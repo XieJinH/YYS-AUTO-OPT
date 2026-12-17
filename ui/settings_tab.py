@@ -14,6 +14,7 @@ import webbrowser
 from tkinter import ttk
 
 import wav
+import version
 from adb import get_gui_logger, set_logging_enabled
 from image_recognizer import ImageRecognizer
 from notification import set_notify_enabled, test_complete, test_error
@@ -363,10 +364,34 @@ class SettingsTab:
             [("打开日志文件夹", self._open_log_folder), ("清空日志", self._clear_logs)])
 
         update_group = self._create_group(panel, "软件更新",
-            "版本发布在 GitHub Releases，可直接下载最新打包版本。")
+            "启动时自动检查；检测到新版本先弹窗询问，确认后才更新，取消不改任何文件。")
+        controller = self.parent.update_controller
+        update_row = self._make_row(update_group, f"当前版本 {version.VERSION}",
+            "更新只替换内容有变化的文件，下载前校验、失败自动回滚。",
+            "启动后会在后台读取 GitHub 上的 update_manifest.json 并比较版本。\n"
+            "自动检查只询问，不会自行安装；点「确认更新」后才下载\n"
+            "SHA-256 与本地不同的文件，校验成功后替换并自动重启。")
+        update_btns = ttk.Frame(update_row, style="Card.TFrame")
+        update_btns.pack(side=tk.RIGHT, padx=(10, 0))
+        self.check_update_btn = ttk.Button(update_btns, text="检查更新",
+                                           command=controller.check_now)
+        self.check_update_btn.pack(side=tk.LEFT)
+        self.install_update_btn = ttk.Button(update_btns, text="立即更新",
+                                             command=controller.install_available)
+        self.install_update_btn.pack(side=tk.LEFT, padx=(6, 0))
+        controller.register_check_button(self.check_update_btn)
+        controller.register_install_button(self.install_update_btn)
+        self.update_status_label = ttk.Label(
+            update_group, textvariable=controller.status_var, style="Card.TLabel")
+        self.update_status_label.pack(anchor=tk.W, padx=10, pady=(1, 0))
+        self.update_detail_label = ttk.Label(
+            update_group, textvariable=controller.detail_var, style="CardMuted.TLabel",
+            wraplength=330, justify=tk.LEFT)
+        self.update_detail_label.pack(anchor=tk.W, padx=10, pady=(1, 5))
+
         self._add_buttons_row(update_group, "GitHub 仓库", "查看源码、提交 Issue。",
             [("打开仓库", self._open_github)])
-        self._add_buttons_row(update_group, "版本发布", "查看更新说明并下载最新版本。",
+        self._add_buttons_row(update_group, "版本发布", "在浏览器查看 Releases 与历史版本说明。",
             [("打开 Releases", self._open_releases)])
         return panel
 
@@ -722,8 +747,8 @@ class SettingsTab:
 
     def _open_github(self):
         """打开 GitHub 仓库页。"""
-        self._open_url("https://github.com/XieJinH/YYS-AUTO-OPT", "打开GitHub仓库")
+        self._open_url(version.REPO_URL, "打开GitHub仓库")
 
     def _open_releases(self):
         """打开 GitHub Releases 发布页。"""
-        self._open_url("https://github.com/XieJinH/YYS-AUTO-OPT/releases", "打开Releases")
+        self._open_url(f"{version.REPO_URL}/releases", "打开Releases")

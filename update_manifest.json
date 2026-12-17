@@ -1,0 +1,1105 @@
+{
+  "schema": 1,
+  "version": "v1.0.3-beta",
+  "published_at": "2026-12-17T08:49:25Z",
+  "notes": [
+    "「关于」改为本分支信息：显示本分支作者 XieJinH 与仓库地址，移除上游原作者署名及旧版致谢文字",
+    "版本号、AppID、作者与更新清单地址集中到 version.py，窗口标题与关于框同步为 v1.0.3-beta",
+    "新增软件更新：启动约 1.5 秒后后台检查 GitHub 更新清单，帮助菜单「检查更新」与「设置 → 日志与更新」可查看状态并手动检查",
+    "检测到新版本时只弹窗询问「是否立即更新？」，显示更新说明与差异文件统计；「确认更新」才执行，「取消」、关闭或 Esc 不下载不改文件，有任务运行时不会更新",
+    "增量更新只下载 SHA-256 与本地不同的文件，跳过未变化文件；逐文件校验大小与哈希，失败或中断自动回滚，不碰 config.json、usage_records.json、logs",
+    "更新完成后写入新清单并自动重启程序加载新版本；离线、404、清单错误或文件占用只提示，不影响当前版本使用",
+    "新增 update_manifest.json、tools/build_update_manifest.py（发版时生成清单）及 updater / 更新界面测试"
+  ],
+  "files": {
+    ".gitignore": {
+      "sha256": "b5d406dca6f875ac0974441f8aeabf2027c271a1dc3d3a9c336da7766e09b7a3",
+      "size": 291
+    },
+    "README.md": {
+      "sha256": "1a3d628eec60d7a4ffeaa4dd6fdca8e1b5e0699f952fce163389c48a5edcf95f",
+      "size": 23589
+    },
+    "adb.py": {
+      "sha256": "f40cbee7881ec1b89fe9ab4e67b3f2662a09d46c0b40e3a23397019510bde2e6",
+      "size": 5801
+    },
+    "bat/install.bat": {
+      "sha256": "5b91e390eabdd6dd4b7efbf369f2cb27d974c4e45b524e90fc0abb1493ca448f",
+      "size": 191
+    },
+    "bat/run.bat": {
+      "sha256": "43c5e24766bd99741ee912152d16249b80139548b232e62de61d81de7a807841",
+      "size": 110
+    },
+    "icon.ico": {
+      "sha256": "917d0ba4df412a872727460444beab4973cf3f0ce4284ff49c1164aa366a0c58",
+      "size": 94916
+    },
+    "image_accelerator.py": {
+      "sha256": "1a001521dd89c89f5c3f0038ad11d5fe3fb705978bfa27b477542bdfeeffacc5",
+      "size": 10770
+    },
+    "image_recognizer.py": {
+      "sha256": "88f2cf9a990428ff0ad78f873e05171cf958fad505f8549a07dfd0795610ab41",
+      "size": 20311
+    },
+    "main.py": {
+      "sha256": "678d1c61351a5f3461d139813f274d3a5e1f526f608eb28e294d0004d51f13fb",
+      "size": 3742
+    },
+    "notification.py": {
+      "sha256": "8ffeeb742b93fbcafaf84197f9e6ee8ae5de2c6b1ef9060721f0538ef699b71a",
+      "size": 5984
+    },
+    "paths.py": {
+      "sha256": "98f3649e5618a5d409d5b1f57cda741422cdd37643287228f5ddc578bc955e20",
+      "size": 1362
+    },
+    "platform-tools/AdbWinApi.dll": {
+      "sha256": "120bef587119c6cb926b86b9be90fdfbce38937588eae28cd91a94ce63c7b965",
+      "size": 108184
+    },
+    "platform-tools/AdbWinUsbApi.dll": {
+      "sha256": "6ca69a2ca0e31309c087d288f058977d421ad03500e4c3e1dbd981241a069c60",
+      "size": 73368
+    },
+    "platform-tools/NOTICE.txt": {
+      "sha256": "628f43e9c88e2bf5aee9fc4c1cb672bf3931ba12dd5ef75c8170678395f3ca23",
+      "size": 1154858
+    },
+    "platform-tools/adb.exe": {
+      "sha256": "957e46b8615f7af5b7292a2ddabe98d2e61940c3fb2b0545756507f080613e71",
+      "size": 8485016
+    },
+    "platform-tools/etc1tool.exe": {
+      "sha256": "6e4f7670d72e999aedc9900acdca373e8e7ae6fff858d19c2c6c005028292e3a",
+      "size": 446104
+    },
+    "platform-tools/fastboot.exe": {
+      "sha256": "dd55fef77ab2753b6423f37f39d91cb00ce53ab4539a2431577f07c4abcaa32a",
+      "size": 2199704
+    },
+    "platform-tools/hprof-conv.exe": {
+      "sha256": "33321e7d44be00a1023d24fe34702df13ed9e5ab9edae219fbd8cde37dd766a9",
+      "size": 52888
+    },
+    "platform-tools/libwinpthread-1.dll": {
+      "sha256": "283a8c3f8d1542df333e0899757b00d484888978d62ccf8c99db662a95cce764",
+      "size": 243016
+    },
+    "platform-tools/make_f2fs.exe": {
+      "sha256": "4b5f9fdd76a03a16788d3542b5445c70eee27f931d052973a881db420c975f2b",
+      "size": 464024
+    },
+    "platform-tools/make_f2fs_casefold.exe": {
+      "sha256": "7878e842693bd1a9321fe5a0b55cfef4ddda3807bac55de38e177f134b29b01b",
+      "size": 464024
+    },
+    "platform-tools/mke2fs.conf": {
+      "sha256": "ad58a58dcdd24d85055814ca9cac67db89d4e67c434e96774bdce0d0a007d067",
+      "size": 1157
+    },
+    "platform-tools/mke2fs.exe": {
+      "sha256": "be42abb5d1651c8766e230e7af834bd8e0f2085857ccb483463f58ba5ad65e1a",
+      "size": 753816
+    },
+    "platform-tools/source.properties": {
+      "sha256": "fbd87c8567afbc6dc78e140097fcde234f4a61fa7065e85081d43e442ccd3d24",
+      "size": 38
+    },
+    "platform-tools/sqlite3.exe": {
+      "sha256": "413aacb98a96bd5316ff9865765b86bef548e57f7dc8f620ad33f509a64748c3",
+      "size": 3028632
+    },
+    "png/cgw.png": {
+      "sha256": "4cbc7162469b585b7239c60591af5345740196da5535b9acf04ec2f5011e9cdb",
+      "size": 7081
+    },
+    "png/dg/dengdaigz.png": {
+      "sha256": "5ca7d4d287961ae1dca7587bc6e0279c37eec39f5bb1f406f5450ff4020005ba",
+      "size": 9445
+    },
+    "png/dg/dengdaikz.png": {
+      "sha256": "5b0d82bcbe259c8dfc2f4a2d9aaf72990cbeff04f8ce5b52cf5b0dcc1959b662",
+      "size": 6286
+    },
+    "png/dg/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/dg/jiesuan.png": {
+      "sha256": "674eb8534c922d66274ac3a0d27d60e6890765e9932e67da80a8bf2e5513358c",
+      "size": 5858
+    },
+    "png/dg/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/dg/shibai.png": {
+      "sha256": "7ec19973668c7369ee3dc6dfa4b0cd2ae113c64081ac2f136983d9de414909b7",
+      "size": 14201
+    },
+    "png/dg/tiaozhan.png": {
+      "sha256": "6a9b3f0c29b80d0b3b242a4551dd6ffb6113daf11727f11a98fdbad1171e0061",
+      "size": 14510
+    },
+    "png/dg/yxnjc.png": {
+      "sha256": "a6b02364f61f4253d18707a808ab0194cfe11cb13709e7a51d616e15ea9bc1ad",
+      "size": 4992
+    },
+    "png/dg/zhunbei.png": {
+      "sha256": "a256b1ba9b86c0b472b0c2cf4b99821234f8d4b617fcdccbb713ddf30c7e0cce",
+      "size": 13050
+    },
+    "png/dinghao.png": {
+      "sha256": "27532a7457fa11044e4c89c3812e93119df827192e24c0d27b9b0cf93093e1ad",
+      "size": 21718
+    },
+    "png/dj/jieshu.png": {
+      "sha256": "8995e412eccfaf13cd1e666cc64818472cc79e1e83b8479ab247f80c82b647a3",
+      "size": 6572
+    },
+    "png/dj/jinsheng.png": {
+      "sha256": "9c62aa8bbc8a28ce871e263d74f5755fb74185e0134594f768ab2bffcdc405d8",
+      "size": 54303
+    },
+    "png/dj/jixu.png": {
+      "sha256": "869a8c2644410a6585d9253ec80376b9ca51d69f5155249ee7e1c03d5acb62ab",
+      "size": 8154
+    },
+    "png/dj/shoudong.png": {
+      "sha256": "aea259180fdbdfad3bd6d8d843770e3ceef8666be223e0ddfe480cc0cb39a0b6",
+      "size": 7408
+    },
+    "png/dj/zhandou.png": {
+      "sha256": "bddceff4dc35348531dd2ef1e968873b8ce577dce3fe9587706ce57a18e53b4e",
+      "size": 9985
+    },
+    "png/dj/zhunbei.png": {
+      "sha256": "a256b1ba9b86c0b472b0c2cf4b99821234f8d4b617fcdccbb713ddf30c7e0cce",
+      "size": 13050
+    },
+    "png/dj/zidong.png": {
+      "sha256": "0c6058181ca85d8a62b0ac90e8ec003834803bc8473fb7b8c58d8a3a7e935c43",
+      "size": 8904
+    },
+    "png/dy/baozang.png": {
+      "sha256": "67e3fcc4d55b41d4f26808ab06a195eebeea865881787937ba3015e3c5da83c4",
+      "size": 8473
+    },
+    "png/dy/duiwu.png": {
+      "sha256": "7d4e8211a7359cffe5b51433fcb6f4e525c15bf624173d9d6172fb8b673e49f0",
+      "size": 11491
+    },
+    "png/dy/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/dy/jiangli3.png": {
+      "sha256": "48fcec164fde8a7e8a2fe06880c69f6d0255266e842d6a72b135c95b457e3c8f",
+      "size": 10832
+    },
+    "png/dy/jieshou.png": {
+      "sha256": "2f04ea51546e7cdd3983962312f1cb0f539d0920390e37d68b22199e2d2ba757",
+      "size": 11898
+    },
+    "png/dy/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/hdpt/buji.png": {
+      "sha256": "6043bfe36c96cae203607cb712127b7afa84597893b1c95a92757711411dbb1b",
+      "size": 23527
+    },
+    "png/hdpt/bx.png": {
+      "sha256": "87af384cdd0bca3248d8898dae823a3728008650a298346e19b004fdcecdcbd4",
+      "size": 8063
+    },
+    "png/hdpt/dy.png": {
+      "sha256": "4c7a0c2ee9a3225cbad6c3a049b8c85ae8704d1aa4aa4ba49a2d77f71e4e9d84",
+      "size": 8418
+    },
+    "png/hdpt/exit.png": {
+      "sha256": "47bb0fb5010ba9f8548028e0c29599ecbafdeda8532c043e56435cb06a1b8724",
+      "size": 33352
+    },
+    "png/hdpt/exit2.png": {
+      "sha256": "549ac8f3777d3f82bc5269b2bb028f7c490aa1a64e6c6dbe85b861ebe3d1cfe0",
+      "size": 18830
+    },
+    "png/hdpt/jiangli.png": {
+      "sha256": "07d21ba4fcb248181bb71451533af1e52168770c217b1926f3280c0dcba9cd88",
+      "size": 12769
+    },
+    "png/hdpt/jiangli2.png": {
+      "sha256": "371467107cb21f7d7e94ce0afa5fb5824eea6f3d97ace374eba54d7b0ff023ec",
+      "size": 14805
+    },
+    "png/hdpt/jixu.png": {
+      "sha256": "fee799473deb6d76fe5355dd5b79dc5b536ff6af9abf71d7f1bfe9ed5d9cdf7d",
+      "size": 12731
+    },
+    "png/hdpt/pzhj.png": {
+      "sha256": "ec6a683f4341a06b91e4fab07a51c02a2e3debe720822aeda61f22ca48d14485",
+      "size": 22773
+    },
+    "png/hdpt/pzhj2.png": {
+      "sha256": "c4da33db4c604400292a4d59abfe2ecb062f5162462fd3299ba220ba3ce0cabc",
+      "size": 8614
+    },
+    "png/hdpt/rukou.png": {
+      "sha256": "e47b6c5bcd400db95db1520cc59d1f89d4250d3dc547d31d59a2ee4546188c7c",
+      "size": 5994
+    },
+    "png/hdpt/suoding.png": {
+      "sha256": "d8885a81e6c7f07d1f92bc557ac05be826ff360c9c20d1a2204874d7fba605b7",
+      "size": 7748
+    },
+    "png/hdpt/syc.png": {
+      "sha256": "f4dbd39da1569d6dfc110d75b7d0315d6a546b569f065433aa5d47ae261a5cb2",
+      "size": 24778
+    },
+    "png/hdpt/tiaozhan.png": {
+      "sha256": "0967ffe88c04d8850c8f06741bec430bf69baae69ba4ef6ac97e261d7afa6209",
+      "size": 17169
+    },
+    "png/hdpt/tiaozhan2.png": {
+      "sha256": "c79cc82a368ff4fec103c9f994fcd93e4ec5ceed7e1af55b2656a0b5695bd40e",
+      "size": 17854
+    },
+    "png/hdpt/xyc.png": {
+      "sha256": "d6e886f664a815712834bf98da27511cfefb1a8e59c64f195083dbc0d5ecc43a",
+      "size": 9240
+    },
+    "png/htdr/100-tansuo.png": {
+      "sha256": "c99552ae56aa4078072d111c551c8cfb6650199c3ae1be11f2c46fe70882f3d2",
+      "size": 8435
+    },
+    "png/htdr/baozang.png": {
+      "sha256": "67e3fcc4d55b41d4f26808ab06a195eebeea865881787937ba3015e3c5da83c4",
+      "size": 8473
+    },
+    "png/htdr/bqds.png": {
+      "sha256": "47f400c2f9ff090d5a074982824cdfdbca18c074c54a05ab522bf99e7b4e14f7",
+      "size": 70269
+    },
+    "png/htdr/cixinleyuan-tansuo.png": {
+      "sha256": "604b26ce3819d9a953ee7ce4514fbbc02a730140ea8bed1335683216a2e2c6a5",
+      "size": 9732
+    },
+    "png/htdr/huanxin-tansuo.png": {
+      "sha256": "42011d9a8092eefc5ee2751df1150aa838dc265822af891d42082ec8b1bedcc1",
+      "size": 8119
+    },
+    "png/htdr/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/htdr/moren-tansuo.png": {
+      "sha256": "4054f03310ec6621efd6728ceb0c57dbec52d932271cd40d538f010822045ee1",
+      "size": 8606
+    },
+    "png/htdr/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/htdr/suoding.png": {
+      "sha256": "b5c387da5b47ac9ecdbe8554a801fba171e2e3a13a4404ea96b6683713c15b02",
+      "size": 7141
+    },
+    "png/htdr/tansuoye.png": {
+      "sha256": "9196eaf539f555d95021a62b678040325b3f503b9d4f62a23f298df4d43369ca",
+      "size": 7753
+    },
+    "png/htdr/tiaozhan.png": {
+      "sha256": "cdba5a220db96174d087b2c28408aa246cc1b24c878d4847b59b5f746a651127",
+      "size": 16393
+    },
+    "png/htdr/tiaozhan1.png": {
+      "sha256": "8f2d40ec1288f47c6cbfd31c82db7ca0e2d156ffb3db2631e5b00c15fe96ad9e",
+      "size": 19344
+    },
+    "png/htdr/zhimenglianting-tansuo.png": {
+      "sha256": "0fde13ec05645217845eae9c537704fba98831b8e8cf05e47afd33e8a05b8828",
+      "size": 7302
+    },
+    "png/jiacheng/guanbi.png": {
+      "sha256": "275fe46796de3f5e2d29e3b2846a3a51f5910cccfc84058794a948c9d9e07d6b",
+      "size": 5289
+    },
+    "png/jiacheng/jinru.png": {
+      "sha256": "987adaf2bcef73c1a62027dc0a1ad9085cf680b6aa3a7f5c12685105cb0457e8",
+      "size": 18375
+    },
+    "png/jiacheng/yxnjc.png": {
+      "sha256": "a6b02364f61f4253d18707a808ab0194cfe11cb13709e7a51d616e15ea9bc1ad",
+      "size": 4992
+    },
+    "png/jjtp/0.png": {
+      "sha256": "5688c80642ca525733f6867cd28bd2922a379c427a94d640ccddf01c00cfc7a4",
+      "size": 13625
+    },
+    "png/jjtp/0q.png": {
+      "sha256": "64898db89e00f374ea5f996b9dd86a22ecf37602d0099bbdcec33feb3b350e16",
+      "size": 8686
+    },
+    "png/jjtp/1.png": {
+      "sha256": "f46d5d377022a3bf6f64856f038ac2eef1c9aff4b7332e47c5ca7d21f24724f0",
+      "size": 15788
+    },
+    "png/jjtp/100-tansuo.png": {
+      "sha256": "c99552ae56aa4078072d111c551c8cfb6650199c3ae1be11f2c46fe70882f3d2",
+      "size": 8435
+    },
+    "png/jjtp/2.png": {
+      "sha256": "e5e1f0067197a1252d5ca07e03a05705c4ba46e5f50489abd0699928f2d45444",
+      "size": 17820
+    },
+    "png/jjtp/3.png": {
+      "sha256": "493279e7badc9ebc7ea5db772915463a39785d38da28b285dd4c5f6955791668",
+      "size": 19553
+    },
+    "png/jjtp/4.png": {
+      "sha256": "7a343ddff23a9171f4643cb7d60ebddd86391db9e95fbccc40623b7cf6daf75d",
+      "size": 21143
+    },
+    "png/jjtp/5.png": {
+      "sha256": "d82fbed29015199ca4a5081d088d8decc29bd502e13d612c71b11bd25751da8c",
+      "size": 22609
+    },
+    "png/jjtp/cixinleyuan-tansuo.png": {
+      "sha256": "604b26ce3819d9a953ee7ce4514fbbc02a730140ea8bed1335683216a2e2c6a5",
+      "size": 9732
+    },
+    "png/jjtp/exit.png": {
+      "sha256": "8a2aeafbd2f0849cb3a3891a97751e5431b3ad190334db7e060ed283a0ec175d",
+      "size": 8148
+    },
+    "png/jjtp/huanxin-tansuo.png": {
+      "sha256": "42011d9a8092eefc5ee2751df1150aa838dc265822af891d42082ec8b1bedcc1",
+      "size": 8119
+    },
+    "png/jjtp/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/jjtp/jingong.png": {
+      "sha256": "b22c569cfd6cb4005d7e226e1719f067a77f2e4bb414c4b2291e542d0eaded2b",
+      "size": 7696
+    },
+    "png/jjtp/jinru.png": {
+      "sha256": "01ad581b950ad92913691adc0c9958ac99d39af86680e75d09d9a8785eb6f3c9",
+      "size": 7288
+    },
+    "png/jjtp/moren-tansuo.png": {
+      "sha256": "4054f03310ec6621efd6728ceb0c57dbec52d932271cd40d538f010822045ee1",
+      "size": 8606
+    },
+    "png/jjtp/pg0.png": {
+      "sha256": "6449eb54c9b976efc19c9ee1d81c83f1b239c9126ab36b9a6465fcd39dadd993",
+      "size": 13686
+    },
+    "png/jjtp/queding.png": {
+      "sha256": "5b23470b261662a4c17f6fbed9f113b867430802fe7d56c5b147878b9a4b12bf",
+      "size": 5969
+    },
+    "png/jjtp/queren.png": {
+      "sha256": "e5cc0c8db7cb30f3f5162504da7637493e6dcf40a4b050b90f8dc5485a9c9e55",
+      "size": 7740
+    },
+    "png/jjtp/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/jjtp/shibai.png": {
+      "sha256": "afcb6cee7ba458b699702951f2bd6571bc951dc7c4ec214e5afe8b1deed98659",
+      "size": 22105
+    },
+    "png/jjtp/tansuo.png": {
+      "sha256": "9e1c0aa42c61326bed8650160eddaef2a6dc99ddb294bf204dba70bb17619618",
+      "size": 11293
+    },
+    "png/jjtp/tuichu.png": {
+      "sha256": "1aa83e28a30e8bb3cd69246e74dcfaba459b555e6089a88d32fec5aec7d50125",
+      "size": 4664
+    },
+    "png/jjtp/tuichu2.png": {
+      "sha256": "1bfd58cab79ae78089bab09b73994bd546d03ed7af728976c8974a671c70d2aa",
+      "size": 4613
+    },
+    "png/jjtp/weisuoding.png": {
+      "sha256": "0e629e2fd929c09e0e713186ebfc5a17abd229b397932555cba70670eb6b07c4",
+      "size": 9604
+    },
+    "png/jjtp/yisuoding.png": {
+      "sha256": "2f51fade4d5366b8af1f83cdc713ff71c87a43df279f64d14b7a6e7e9761a247",
+      "size": 7169
+    },
+    "png/jjtp/zhimenglianting-tansuo.png": {
+      "sha256": "0fde13ec05645217845eae9c537704fba98831b8e8cf05e47afd33e8a05b8828",
+      "size": 7302
+    },
+    "png/jjtp/zhunbei.png": {
+      "sha256": "a256b1ba9b86c0b472b0c2cf4b99821234f8d4b617fcdccbb713ddf30c7e0cce",
+      "size": 13050
+    },
+    "png/jjtp/zhunbei2.png": {
+      "sha256": "b48886d3795f098e01b74ce7a6ae96fb7d2df020964dda713e18c8a3d6315e75",
+      "size": 13650
+    },
+    "png/jujue.png": {
+      "sha256": "fae350e4702e81259e3b5aa0aa4f057c234e08865afc6cdff0a6dbb85c9287cd",
+      "size": 7976
+    },
+    "png/k28/100-tansuo.png": {
+      "sha256": "c99552ae56aa4078072d111c551c8cfb6650199c3ae1be11f2c46fe70882f3d2",
+      "size": 8435
+    },
+    "png/k28/30q.png": {
+      "sha256": "e9bc81664eb55accf17737c4db8a49996ee38840c8d8b5eff15284a925f63d37",
+      "size": 11511
+    },
+    "png/k28/baoxiang.png": {
+      "sha256": "8034b18484b544b2575c117eb6050a620dc53bf3603cc685761f063c90645767",
+      "size": 8620
+    },
+    "png/k28/baozang.png": {
+      "sha256": "1e86614eae2496e087994ffeeef9d90bf73710d7b36d13f8a42aff7678b8e4fb",
+      "size": 7327
+    },
+    "png/k28/boss.png": {
+      "sha256": "836c0154320ebc84ed4e1c58a5ee259d376d4aea061c17d5396c776098c88ffa",
+      "size": 6621
+    },
+    "png/k28/cixinleyuan-tansuo.png": {
+      "sha256": "604b26ce3819d9a953ee7ce4514fbbc02a730140ea8bed1335683216a2e2c6a5",
+      "size": 9732
+    },
+    "png/k28/huanxin-tansuo.png": {
+      "sha256": "42011d9a8092eefc5ee2751df1150aa838dc265822af891d42082ec8b1bedcc1",
+      "size": 8119
+    },
+    "png/k28/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/k28/jianglik28.png": {
+      "sha256": "c10f468cfcf0005a9620c572fdf8bcdc90c7d074ce1083da11c49643219debdf",
+      "size": 12316
+    },
+    "png/k28/jjtp.png": {
+      "sha256": "c9a8c02c4a961d3570fb85278e8e2ec5b95e5dbc2e9220c480a01b9626a0ea8b",
+      "size": 11971
+    },
+    "png/k28/moren-tansuo.png": {
+      "sha256": "4054f03310ec6621efd6728ceb0c57dbec52d932271cd40d538f010822045ee1",
+      "size": 8606
+    },
+    "png/k28/putong.png": {
+      "sha256": "249dc1724bd140548b7eae206242758d06ebe61b9ec595134b4e08b6a516ff23",
+      "size": 7027
+    },
+    "png/k28/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/k28/ssl.png": {
+      "sha256": "6db2a0d04b5b939c4bcf58da65ebf4c9c3459f5799e6561d0000645247cf94d8",
+      "size": 5646
+    },
+    "png/k28/tansuo.png": {
+      "sha256": "6a3a4f602f6afda74e7bf9b6a13cea144a08a03042fb0dc9e3e69ab1333f534f",
+      "size": 16088
+    },
+    "png/k28/xuanze.png": {
+      "sha256": "70a3c3e2bc075b7e0686b89d5bc39e09932b7551b05d3558b6ffb939f851bc2c",
+      "size": 8189
+    },
+    "png/k28/zhimenglianting-tansuo.png": {
+      "sha256": "0fde13ec05645217845eae9c537704fba98831b8e8cf05e47afd33e8a05b8828",
+      "size": 7302
+    },
+    "png/k280/baoxiang.png": {
+      "sha256": "8034b18484b544b2575c117eb6050a620dc53bf3603cc685761f063c90645767",
+      "size": 8620
+    },
+    "png/k280/baozang.png": {
+      "sha256": "1e86614eae2496e087994ffeeef9d90bf73710d7b36d13f8a42aff7678b8e4fb",
+      "size": 7327
+    },
+    "png/k280/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/k280/jianglik28.png": {
+      "sha256": "c10f468cfcf0005a9620c572fdf8bcdc90c7d074ce1083da11c49643219debdf",
+      "size": 12316
+    },
+    "png/k280/jieshou.png": {
+      "sha256": "7a6cfa461e83e9a0f1735c23cd2a620d47f7499746438c7925a7bde9b58887cd",
+      "size": 7471
+    },
+    "png/k280/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/k281/baoxiang.png": {
+      "sha256": "8034b18484b544b2575c117eb6050a620dc53bf3603cc685761f063c90645767",
+      "size": 8620
+    },
+    "png/k281/baozang.png": {
+      "sha256": "1e86614eae2496e087994ffeeef9d90bf73710d7b36d13f8a42aff7678b8e4fb",
+      "size": 7327
+    },
+    "png/k281/boss.png": {
+      "sha256": "836c0154320ebc84ed4e1c58a5ee259d376d4aea061c17d5396c776098c88ffa",
+      "size": 6621
+    },
+    "png/k281/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/k281/jianglik28.png": {
+      "sha256": "c10f468cfcf0005a9620c572fdf8bcdc90c7d074ce1083da11c49643219debdf",
+      "size": 12316
+    },
+    "png/k281/jinru.png": {
+      "sha256": "df76840f57c888e02465f6c9fbe5ac15696695a1e6a0140213a78274e4d17528",
+      "size": 21988
+    },
+    "png/k281/putong.png": {
+      "sha256": "249dc1724bd140548b7eae206242758d06ebe61b9ec595134b4e08b6a516ff23",
+      "size": 7027
+    },
+    "png/k281/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/k281/yaoqing.png": {
+      "sha256": "8ad8599750f41d28db53a988dd7102c180e072973a574d726f5912f57aeb6e61",
+      "size": 5668
+    },
+    "png/pcgd/exit.jpg": {
+      "sha256": "165356742abb17f9c4f4c279b72cc4f279cc0a44a06795a3ee6392b0ee815075",
+      "size": 19663
+    },
+    "png/pcgd/jixu.jpg": {
+      "sha256": "e989867efc388f2994454ff50579221b25fdb6c729a15bdd5cdec3eb83882b63",
+      "size": 7256
+    },
+    "png/pcgd/panchang.jpg": {
+      "sha256": "a8e59c9c66bbd376ad05e11b555b8e5f8a3648e9161e500163526a9a8b79d834",
+      "size": 8726
+    },
+    "png/pcgd/rukou.jpg": {
+      "sha256": "0f4b33790a0527b892ff600fe52c0b6dfc93cefb4dd91dc53b036675ecd39b6e",
+      "size": 5427
+    },
+    "png/pcgd/suoding.jpg": {
+      "sha256": "545572b3f2df97d1d7b48b23c309e169582cc937185efbb47ae57c8df9eccdba",
+      "size": 5071
+    },
+    "png/pcgd/tiaozhan1.jpg": {
+      "sha256": "d6c8c89f2aa7e84788d6b24afbd05d40cd79d0ff3157b76dd89c1e65a73f5138",
+      "size": 10754
+    },
+    "png/pcgd/tiaozhan2.png": {
+      "sha256": "8a07004b5a3c38f7a8505d965c2d685426937c08476dcd175738587e3a45448e",
+      "size": 17639
+    },
+    "png/pcgd/tiaozhan3.png": {
+      "sha256": "c24afaa910ce5032262e9a8cada2875476a6662c43a585088502ffb81a710f88",
+      "size": 19380
+    },
+    "png/pcgd/tiaozhan5.jpg": {
+      "sha256": "cff281149ce3704c2e91b805dc0833f5af6e833377ed6fc993fb60b051a5c8fb",
+      "size": 9781
+    },
+    "png/pcgd/zhandou.jpg": {
+      "sha256": "c8b80a1c2ed1b3710d111b53c21627b87f40e92512789e4f39e46581863f91a0",
+      "size": 4287
+    },
+    "png/pcgd/模板处理.txt": {
+      "sha256": "d78d9e58c44b9b7418b1ff8057a55a3f6b793cdf66fbce7ad7274cac2109b31b",
+      "size": 246
+    },
+    "png/ql/fangqi.png": {
+      "sha256": "25a0785a3c710bb4ed11d456318dd490fd61baf9bd801d8d8afd45488b904d91",
+      "size": 12416
+    },
+    "png/ql/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/ql/jiangli3.png": {
+      "sha256": "48fcec164fde8a7e8a2fe06880c69f6d0255266e842d6a72b135c95b457e3c8f",
+      "size": 10832
+    },
+    "png/ql/jieqi-tiaozhan.png": {
+      "sha256": "84b37506f6cc94fda2c86b3b169f14d91a41eb4c8985662d87fa9c804e0add07",
+      "size": 11327
+    },
+    "png/ql/jixu4.png": {
+      "sha256": "7533eb4d7e4dc4e7aa35e491a3afafd8d0866a0642753c05e7686b0bd1d7ee1d",
+      "size": 14095
+    },
+    "png/ql/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/ql/suoding.png": {
+      "sha256": "390173533d7033cb07665867e3450245c2dd6355e94ebf3324b98106caae0b21",
+      "size": 7627
+    },
+    "png/ql/tancha-tiaozhan.png": {
+      "sha256": "cd04f51e98feefd00ca6fd66c791bb3f6f78afc3c7b139bcc91dbfc33980e1b3",
+      "size": 10488
+    },
+    "png/ql/zaici.png": {
+      "sha256": "ccd12ef89eba78134b2e15de666d008167e6898bca39bb79f21a5576bd6c3bbb",
+      "size": 11291
+    },
+    "png/qltf/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/qltf/jixu.png": {
+      "sha256": "fee799473deb6d76fe5355dd5b79dc5b536ff6af9abf71d7f1bfe9ed5d9cdf7d",
+      "size": 12731
+    },
+    "png/qltf/qltf.png": {
+      "sha256": "4895a5fae46e0aba25874a37124b63cf70a139b4fd50593f21bf87f7ce775e41",
+      "size": 18440
+    },
+    "png/qltf/rukou.png": {
+      "sha256": "60341f08c1ccec1ae17fb34a01834505a7abd914cef969a01ed6e70f817a4e39",
+      "size": 7919
+    },
+    "png/qltf/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/qltf/suoding.png": {
+      "sha256": "e3bb20e7b35f1ec6548922199e1d00bad826ad69c6fa799cf22dbf4f29e7b918",
+      "size": 6593
+    },
+    "png/qltf/tiaozhan.png": {
+      "sha256": "1ff4188371ac61766ce6e6570110e730639fdb07454ad61e77d81905500a1423",
+      "size": 23833
+    },
+    "png/sj/baozang.png": {
+      "sha256": "67e3fcc4d55b41d4f26808ab06a195eebeea865881787937ba3015e3c5da83c4",
+      "size": 8473
+    },
+    "png/sj/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/sj/jiangli3.png": {
+      "sha256": "48fcec164fde8a7e8a2fe06880c69f6d0255266e842d6a72b135c95b457e3c8f",
+      "size": 10832
+    },
+    "png/sj/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/sj/tiaozhan.png": {
+      "sha256": "821fbffa546adc6ada0d181b724defdad2274361c3f21df117b272ad02c577fc",
+      "size": 9117
+    },
+    "png/sj/yaoqing.png": {
+      "sha256": "4144b576717620fd4c6c3e3e3cdada00209b008739c79c4338815b5ae5760539",
+      "size": 6595
+    },
+    "png/yjsl/100-tansuo.png": {
+      "sha256": "c99552ae56aa4078072d111c551c8cfb6650199c3ae1be11f2c46fe70882f3d2",
+      "size": 8435
+    },
+    "png/yjsl/ccsl.png": {
+      "sha256": "6f37cd0799c5de33c18d75cee9f6146ffdff98c2920041216f115381f0c95fe5",
+      "size": 14606
+    },
+    "png/yjsl/cixinleyuan-tansuo.png": {
+      "sha256": "604b26ce3819d9a953ee7ce4514fbbc02a730140ea8bed1335683216a2e2c6a5",
+      "size": 9732
+    },
+    "png/yjsl/gbyw.png": {
+      "sha256": "adf1d9b7efeab1fae2415c7127580f7367cfeb00c931a8d107314c62d3a52995",
+      "size": 6602
+    },
+    "png/yjsl/huanxin-tansuo.png": {
+      "sha256": "42011d9a8092eefc5ee2751df1150aa838dc265822af891d42082ec8b1bedcc1",
+      "size": 8119
+    },
+    "png/yjsl/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/yjsl/jytx.png": {
+      "sha256": "b57c10c9aa2b44f523bcd9f4cb1f6ce4a7545e42e7d2f88db48075d027444b28",
+      "size": 8110
+    },
+    "png/yjsl/moren-tansuo.png": {
+      "sha256": "4054f03310ec6621efd6728ceb0c57dbec52d932271cd40d538f010822045ee1",
+      "size": 8606
+    },
+    "png/yjsl/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/yjsl/suoding.png": {
+      "sha256": "390173533d7033cb07665867e3450245c2dd6355e94ebf3324b98106caae0b21",
+      "size": 7627
+    },
+    "png/yjsl/tansuoye.png": {
+      "sha256": "daace931ab26c8aca47cd3c244e266b3366f2ed2da32111267206d6e4388d1af",
+      "size": 6760
+    },
+    "png/yjsl/tiaozhan.png": {
+      "sha256": "85425dc3d6c33e8e554588cab39bebbcd77573ca1ebcf670fe8118ff7359f3b7",
+      "size": 15923
+    },
+    "png/yjsl/zhimenglianting-tansuo.png": {
+      "sha256": "0fde13ec05645217845eae9c537704fba98831b8e8cf05e47afd33e8a05b8828",
+      "size": 7302
+    },
+    "png/yjsl/zhunbei.png": {
+      "sha256": "b48886d3795f098e01b74ce7a6ae96fb7d2df020964dda713e18c8a3d6315e75",
+      "size": 13650
+    },
+    "png/yl/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/yl/jiangli3.png": {
+      "sha256": "48fcec164fde8a7e8a2fe06880c69f6d0255266e842d6a72b135c95b457e3c8f",
+      "size": 10832
+    },
+    "png/yl/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/yl/suoding.png": {
+      "sha256": "d8847112fcf6af140ea1764d52af09ed96392fa6bdc3d9e06ff706e9995c1e16",
+      "size": 7638
+    },
+    "png/yl/tiaozhan.png": {
+      "sha256": "0afb999606cdc1be9d7f33750ba1207772fa5d7dd519b72132cfbbf8ad5b3ead",
+      "size": 19965
+    },
+    "png/yyh/jiangli.png": {
+      "sha256": "f9b14a3ad5e6aea749ef45ab0020059b990fe673c9151c1bf3ce6bbd992855ba",
+      "size": 11511
+    },
+    "png/yyh/jiangli3.png": {
+      "sha256": "48fcec164fde8a7e8a2fe06880c69f6d0255266e842d6a72b135c95b457e3c8f",
+      "size": 10832
+    },
+    "png/yyh/shengli.png": {
+      "sha256": "0bdd719af82008b7254e8823d9f4868ea062ec00f18890a4791d2c535709609a",
+      "size": 17625
+    },
+    "png/yyh/suoding.png": {
+      "sha256": "d8847112fcf6af140ea1764d52af09ed96392fa6bdc3d9e06ff706e9995c1e16",
+      "size": 7638
+    },
+    "png/yyh/tansuoye.png": {
+      "sha256": "9196eaf539f555d95021a62b678040325b3f503b9d4f62a23f298df4d43369ca",
+      "size": 7753
+    },
+    "png/yyh/tiaozhan.png": {
+      "sha256": "ec7473e9115c66f0740b2cdcc5798405bae76a77b03947a0db12898a5d1a5263",
+      "size": 18533
+    },
+    "png/yyh/yyh.png": {
+      "sha256": "42d131a99d0016baff41b2caf2c947426740dfdf124ab91a87d78ccaaef1daef",
+      "size": 13821
+    },
+    "presets.py": {
+      "sha256": "8ee4b1dc6d25f084452ae6b846f0d087e185995c366c51325762029638bee26a",
+      "size": 3347
+    },
+    "scenes/__init__.py": {
+      "sha256": "acae35807f5863a640fda4584af349b243fed9655c8d9137fd920e8f82885261",
+      "size": 349
+    },
+    "scenes/cgw.py": {
+      "sha256": "bf6164a7fe253638d738a566a4ecd5d816e9cddd4ace46eaacb13536a53134f1",
+      "size": 2268
+    },
+    "scenes/dg.py": {
+      "sha256": "9d686627ba5eb52910efc5ce2f4aede46dc57ad994cbe2582e592b885373e085",
+      "size": 2933
+    },
+    "scenes/dinghao.py": {
+      "sha256": "754f32924365d081f663bb51d8b0da8cc8a39b919a90fafd348f80fafe12780c",
+      "size": 1830
+    },
+    "scenes/dj.py": {
+      "sha256": "999c62b279afd9efb801b7acfe07b64b33c21a442386d0f6af265fd5c5544d84",
+      "size": 2341
+    },
+    "scenes/dy.py": {
+      "sha256": "efc20ecf4798f91fab8f27231e54772dc5836ee906079cd583ed2d7e413f88bc",
+      "size": 2074
+    },
+    "scenes/guanbijiacheng.py": {
+      "sha256": "adbc8d6ad97a86a3dbae4dbd37aec46c6711d9c678d5ba0c2f95d67294684ebe",
+      "size": 2869
+    },
+    "scenes/hdpt.py": {
+      "sha256": "a4e2b0d1f1d9b6f2af7e3c0b55e302e72698671465e585a368cd52456e00173a",
+      "size": 5149
+    },
+    "scenes/htdr.py": {
+      "sha256": "65a05516a9f0324362959738b9de17ff69e16ca5ca249e57eb64cb024ce576a8",
+      "size": 2351
+    },
+    "scenes/jjtp.py": {
+      "sha256": "e0c647f0832007cde270816053e878ffece2ee3cb91b71671150221e6ad834f9",
+      "size": 19482
+    },
+    "scenes/k28.py": {
+      "sha256": "104dd5e50850ab9b62915545b1f838525d54dee47adc1d801d4469003a965c83",
+      "size": 4625
+    },
+    "scenes/k280.py": {
+      "sha256": "436e056a68c753f4c62c4c160b635a59d7c233a2266ddf8d05cbc0b955f9cccc",
+      "size": 2104
+    },
+    "scenes/k281.py": {
+      "sha256": "6b389f428e07f0e22308ca66c40f0f99ab4f7a194ea6bb01856eb3411fcdc163",
+      "size": 4238
+    },
+    "scenes/pcgd.py": {
+      "sha256": "b8b535f033e6ef09d1abe79e12ad0670a0db68833b4b46d17fba8acae1bae778",
+      "size": 3064
+    },
+    "scenes/ql.py": {
+      "sha256": "ee26520ca257ff3965c7021b4be3e0d680be347c225a02f8298327c112e825b9",
+      "size": 2461
+    },
+    "scenes/qltf.py": {
+      "sha256": "36d573c3e436dd4449d3b0743204e4088265941ff7835cea2b0bab49d3b8faef",
+      "size": 2708
+    },
+    "scenes/registry.py": {
+      "sha256": "e151a4297b10744f8f3f6427d809bae611a449e341527d58fd28fc30a3710547",
+      "size": 1719
+    },
+    "scenes/scene_api.py": {
+      "sha256": "d4fd9bca16c736ea153f165eaf6252d282ae9617d894ffea1ecc9489d8ebb98c",
+      "size": 3067
+    },
+    "scenes/scene_common.py": {
+      "sha256": "515e6bc04ec1388c2f5f5fd807da87957f71858d2394e01230a2a6fbf95e63a8",
+      "size": 6854
+    },
+    "scenes/schedule.py": {
+      "sha256": "2e9f1d72e19bf84ae4553fa0d205875f2879c9c11c2fd05e057d312081b79b58",
+      "size": 10735
+    },
+    "scenes/sj.py": {
+      "sha256": "e2363c6184007e94b5eef7cb54ac312d7ab3a1ac0a8c5392bc37134203bcdf1f",
+      "size": 2296
+    },
+    "scenes/yjsl.py": {
+      "sha256": "fc069847c35ea3f9048c1681511880ba4abbbbda02e98149ae61b26f95c6028a",
+      "size": 2140
+    },
+    "scenes/yl.py": {
+      "sha256": "ad5a634a44d85d30058bfa55a5aec2107ca6e00cda2bb7daf6a8251e42cebbf1",
+      "size": 1778
+    },
+    "scenes/yyh.py": {
+      "sha256": "f808c362c4e904382eb2ca3fd7015616b01617434945d94c710b570414accfe2",
+      "size": 1989
+    },
+    "scenes/zoushen.py": {
+      "sha256": "5d5b3cffe6d933643eba775915e24bf2ec0b4c3aa1cc47e3953dd21392fd4164",
+      "size": 15425
+    },
+    "ui/__init__.py": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    "ui/app.py": {
+      "sha256": "88fbf4b6c408d89fd43af42287cd1d6bcd12c1f6a56bcf5440ddbbe6209e1af2",
+      "size": 32881
+    },
+    "ui/config_store.py": {
+      "sha256": "13f0c2436e07f2c1db8e561196a940df314598c041382f74e0f6c9b30cd2feaf",
+      "size": 4380
+    },
+    "ui/device_tab.py": {
+      "sha256": "9c01b549b04ce71774834b8332c831c10cb5d1be8c34c8433594546a578f6803",
+      "size": 35967
+    },
+    "ui/dialogs.py": {
+      "sha256": "c682bb7fb55f3e92f8a55fda1ac3e3fe8c63b94f0124e5bf068772c9fd1d85ba",
+      "size": 13470
+    },
+    "ui/ime.py": {
+      "sha256": "ef5aa47ae51037dad30cbf0e46a5591361061da66d751a07c25ab4317a79034c",
+      "size": 2425
+    },
+    "ui/scene_runner.py": {
+      "sha256": "f9dc4b9ccf1f8599ea58078c554bc8f963eafee9b5988145abb4bf054ed2db4c",
+      "size": 17224
+    },
+    "ui/settings_tab.py": {
+      "sha256": "2dd2cc3293e9473228c114245989f27eed729d946ed182c218d4c020f95d6400",
+      "size": 35880
+    },
+    "ui/update_ui.py": {
+      "sha256": "bf3c25226240a7fe7bf239a07608ed43278b3d38af464322efa4745cb41875da",
+      "size": 28082
+    },
+    "ui/widgets.py": {
+      "sha256": "c2d92f217eb5bc4be11a4f143ea5709f0ac27ce34a26223d237b2039180054a0",
+      "size": 1204
+    },
+    "updater.py": {
+      "sha256": "7054b887840d124a99582a1bdb35f408cbee687cdff5db4b81fd73aad92950b5",
+      "size": 27863
+    },
+    "version.py": {
+      "sha256": "3a4dcf7cdad742c4fb760b3f0d1ea677ca53d1435c33d98623dd87434070551f",
+      "size": 837
+    },
+    "wav.py": {
+      "sha256": "14d4dcc0fcb042ec0d64f5bc55eb555b92d916c49736452d90da5d221e14c0f4",
+      "size": 7056
+    },
+    "wav/QQ.wav": {
+      "sha256": "e2cdc4511defd7b461c89963b954df9bdd4b5ffad413fcdfb31580e50bcd0d74",
+      "size": 129102
+    },
+    "wav/Steam.wav": {
+      "sha256": "7fc9c7eff019bf749bb40a30081625600d6cf4e772d0999ec873ba6fd764d373",
+      "size": 122958
+    },
+    "wav/iOS信息.wav": {
+      "sha256": "ed63dff2c301a3965eac185840ecccd6584ac8467cc4408dde555ab3dfc54cf9",
+      "size": 530186
+    },
+    "wav/iOS通知.wav": {
+      "sha256": "08ce1f28a5ab964518ee1f00506abc750ecdaf84735c59de105296aa3329ef86",
+      "size": 120074
+    },
+    "wav/言灵.wav": {
+      "sha256": "5412e200ac954a6efb0c46064cd95d482b7c9b834a58065fdf1c50ccc5a46091",
+      "size": 285774
+    },
+    "wav/骄阳长明.wav": {
+      "sha256": "0cecd41dee45651de2cb4e2b8eff5a4af80f23667e0f671afbc4fd7766199372",
+      "size": 493134
+    },
+    "使用文档第一次使用必看/1前置工作文档.docx": {
+      "sha256": "94882e769446d37228a4c97c7e3776e0bc9245d9bfef3655a3e4ccc2734f8c37",
+      "size": 455494
+    },
+    "使用文档第一次使用必看/2日常使用文档.docx": {
+      "sha256": "7bd26f44e1b72a13effea2d5a324d91d17db5a3264e60c1fba8d8966564a9b7d",
+      "size": 270370
+    },
+    "使用文档第一次使用必看/3结界突破说明.docx": {
+      "sha256": "f515399cecee307c48a8193b0b8d526b8cf167a69a5cab13f20791b04130334d",
+      "size": 324622
+    },
+    "使用文档第一次使用必看/3结界突破说明.md": {
+      "sha256": "93f976fd38b7a0637951f18bda7d5b751a6c499823b4d9982fd75edc4514a1d3",
+      "size": 9348
+    },
+    "使用文档第一次使用必看/无Word版/1前置工作文档.pdf": {
+      "sha256": "75057a0361d6f812613ea4169f2dba088c58bca2030ec198f3af02510419bd98",
+      "size": 201356
+    },
+    "使用文档第一次使用必看/无Word版/2日常使用文档.pdf": {
+      "sha256": "d744a7d69e01de23e0b017b7a21b4f430a312e2f13c037e3cc60703c5052acdb",
+      "size": 180505
+    },
+    "使用文档第一次使用必看/无Word版/3结界突破说明.pdf": {
+      "sha256": "c760d37673d65bf0fa2b22983a03a5dc259be76e5a3d21824ea90511d7880bba",
+      "size": 129124
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/1.png": {
+      "sha256": "37ea69f9413476d3b95e9ea4d223dc0d7474ab8ffaf9476d785160e92626b352",
+      "size": 2115
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/10.png": {
+      "sha256": "d42054b3851fbbe96b69db798da155ef7c7ff442ae9960ae5e17639104e385fc",
+      "size": 56859
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/11.png": {
+      "sha256": "1d439d377e85cd0e9dd0445742888800a3d04fd773ee1c473260acd56ec02daf",
+      "size": 107680
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/12.png": {
+      "sha256": "902eaf64963932297a8c4a46c1aeaf9dfceb31ac30c95bcfe40f7cbd9dba3114",
+      "size": 105079
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/13.png": {
+      "sha256": "98f64bac4a1c1e64d5c3aa56df86f304c52838099cf3271285983210919658bd",
+      "size": 64578
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/14.png": {
+      "sha256": "543499f4fcec71ea302a82970c16d22f758d0a5dc78351faec93bc366393d866",
+      "size": 10507
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/2.png": {
+      "sha256": "86f804c622a11ab010a904aefd3e8007a9724055d9550b92aaa617f5bdbd0714",
+      "size": 53389
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/3.png": {
+      "sha256": "4f9360a5c468bd9e9cca2ba22f659aa5efcc23c237bacec62fb179c4dfb9ab3f",
+      "size": 106117
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/4.png": {
+      "sha256": "30a9b87a7044a796bf84f79f9c37040c5f3adf775fcf34283ee63e3a0c05128f",
+      "size": 66432
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/5.png": {
+      "sha256": "43a2ad875070d09c4b8fb2d710e929f0cd8270e649292c53b2c82eb018bf581d",
+      "size": 37166
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/6.png": {
+      "sha256": "eeda0bc8c8649a0682d4be16aad2f8091f7017f0ba351d757b81822e01afe1f7",
+      "size": 115084
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/7.png": {
+      "sha256": "b8523701fc47ed4ca85a282ed3c1a9e45cbc35529fabfebc0bc83442083a24ea",
+      "size": 32907
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/8.png": {
+      "sha256": "f614f9b835994d47629dd51b6546ab3663c52fc3d4c78bdb126e5901c1527db4",
+      "size": 38960
+    },
+    "使用文档第一次使用必看/无Word版/html-imgs/9.png": {
+      "sha256": "a5ed9c17c3c2456a7618d3137d58310e30a505a08cfad17858c9e326096cd93f",
+      "size": 53660
+    },
+    "使用文档第一次使用必看/无Word版/网页版全部.html": {
+      "sha256": "5b0cfc5628ff7ead5035e9f90090ebd7b450255430b921d92ab7e260c4fe3c58",
+      "size": 6391
+    },
+    "使用文档第一次使用必看/更新日志.txt": {
+      "sha256": "f475e8a5138fd9bb9ae8a870755887bdeed1c0a5060d5b5b85eee785a6e667ea",
+      "size": 9111
+    },
+    "使用文档第一次使用必看/项目介绍.html": {
+      "sha256": "9de87a000e1b6dd71e131343efb9c25121f76a6b5aebb54eca4f88971581364f",
+      "size": 108281
+    },
+    "清除程序数据.bat": {
+      "sha256": "247e120853e3fb2d6236ff2447e8be5fcee379f5b2d8b60426ba168660c2f5c9",
+      "size": 46
+    },
+    "运行程序.lnk": {
+      "sha256": "11ad62a4957d55df428afb0f24a3b3839a3b1c76f62ce13513184bb931b559b0",
+      "size": 2013
+    }
+  },
+  "removed": []
+}

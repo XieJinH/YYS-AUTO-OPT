@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# 自动更新的临时暂存 / 回滚备份（更新结束自动清理）
+.update_*/
+
 # 运行时配置与数据
 config.json
 usage_records.json

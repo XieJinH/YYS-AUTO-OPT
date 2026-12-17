@@ -5,6 +5,15 @@ YYS-AUTO-OPT 更新日志（本分支）
 
 问题反馈：https://github.com/XieJinH/YYS-AUTO-OPT/issues
 
+V1.0.3-beta	(2026年12月17日)
+「关于」改为本分支信息：显示本分支作者 XieJinH 与仓库地址，移除上游原作者署名及旧版致谢文字
+版本号、AppID、作者与更新清单地址集中到 version.py，窗口标题与关于框同步为 v1.0.3-beta
+新增软件更新：启动约 1.5 秒后后台检查 GitHub 更新清单，帮助菜单「检查更新」与「设置 → 日志与更新」可查看状态并手动检查
+检测到新版本时只弹窗询问「是否立即更新？」，显示更新说明与差异文件统计；「确认更新」才执行，「取消」、关闭或 Esc 不下载不改文件，有任务运行时不会更新
+增量更新只下载 SHA-256 与本地不同的文件，跳过未变化文件；逐文件校验大小与哈希，失败或中断自动回滚，不碰 config.json、usage_records.json、logs
+更新完成后写入新清单并自动重启程序加载新版本；离线、404、清单错误或文件占用只提示，不影响当前版本使用
+新增 update_manifest.json、tools/build_update_manifest.py（发版时生成清单）及 updater / 更新界面测试
+
 V1.0.2-beta	(2026年12月17日)
 合并上游 V3.1.2：新增「契灵讨伐」场景（scenes/qltf.py，png/qltf 7 张模板），presets.py 与 registry.py 同步登记
 版本号改用本分支独立编号（V1.0.x），不再沿用上游版本号

@@ -11,12 +11,14 @@ import tkinter as tk
 from tkinter import ttk
 
 import paths
+import version
 from adb import get_gui_logger
 from presets import PRESETS
 from ui import config_store, ime
 from ui.device_tab import DeviceTab
 from ui.dialogs import DialogsMixin
 from ui.settings_tab import SettingsTab
+from ui.update_ui import UpdateController
 
 gui_logger = get_gui_logger()
 
@@ -34,7 +36,7 @@ class AutoClickerUI(DialogsMixin):
     def __init__(self, root):
         """构建主窗口：先备好状态与路径，再建 notebook、菜单栏和设备标签页。"""
         self.root = root
-        self.root.title("YYS-AUTO-OPT v1.0.2-beta")
+        self.root.title(f"{version.APP_NAME} {version.VERSION}")
         self.root.geometry(f"{WINDOW_WIDTH}x{WINDOW_HEIGHT}")
         self.root.minsize(WINDOW_WIDTH, WINDOW_HEIGHT)  # 设置最小尺寸
 
@@ -115,6 +117,9 @@ class AutoClickerUI(DialogsMixin):
         self.usage_records = self._load_usage_records()
         self.saved_config = self.load_config()
 
+        # 软件更新控制器：设置页「日志与更新」会读取它的状态变量与按钮回调。
+        self.update_controller = UpdateController(self)
+
         # 恢复窗口位置：只取保存的位置，不校验保存时的尺寸。
         # Tk 在 Windows 上对菜单栏高度的计算不稳定，同一个 640x460 窗口保存下来可能是
         # 640x440 / 640x460 / 640x480，按尺寸相等过滤会导致位置恢复时灵时不灵。
@@ -158,6 +163,9 @@ class AutoClickerUI(DialogsMixin):
 
         # 标记初始化完成
         self.initialized = True
+
+        # 启动后延时在后台检查版本更新；不阻塞界面与 ADB 设备刷新。
+        self.update_controller.schedule_auto_check()
 
     def load_config(self):
         """加载保存的配置。
@@ -234,6 +242,57 @@ class AutoClickerUI(DialogsMixin):
         ime.enable_ime()
         self._reexec(sys.executable)
 
+    def restart_after_update(self):
+        """更新安装完成后由更新器调用：保存状态、关闭 ADB、启动新进程并退出旧进程。
+
+        用 subprocess 以列表参数启动同一解释器的 main.py（解释器路径含空格也安全），
+        不经过 os.execl。子进程成功创建后销毁旧窗口并用 os._exit 退出，避免
+        atexit 的 adb kill-server 误伤刚启动的新版本；创建失败返回 False，旧界面保留。
+        """
+        gui_logger.info("更新完成：正在重启程序")
+        try:
+            self.stop_all_tabs()
+        except Exception as exc:
+            gui_logger.error(f"更新重启前停止任务失败: {exc}")
+        try:
+            self.save_config()
+        except Exception as exc:
+            gui_logger.error(f"更新重启前保存配置失败: {exc}")
+        try:
+            ime.enable_ime()
+        except Exception:
+            pass
+        try:
+            self._kill_adb_server()
+        except Exception as exc:
+            gui_logger.error(f"更新重启前关闭ADB失败: {exc}")
+
+        if getattr(sys, "frozen", False):
+            args = [sys.executable] + list(sys.argv[1:])
+        else:
+            args = [sys.executable, os.path.join(paths.ROOT_DIR, "main.py")] + list(sys.argv[1:])
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+        try:
+            proc = subprocess.Popen(args, cwd=paths.ROOT_DIR, close_fds=True, creationflags=flags)
+        except OSError as exc:
+            gui_logger.error(f"更新后启动新进程失败: {exc}")
+            return False
+        gui_logger.info(f"新版本进程已启动 (PID {proc.pid})，旧进程退出")
+        try:
+            self.root.destroy()
+        except Exception:
+            pass
+        try:
+            import logging
+            logging.shutdown()
+            for stream in (sys.stdout, sys.stderr):
+                if stream is not None:
+                    stream.flush()
+        except Exception:
+            pass
+        # 已经手动完成停任务、保存配置与关闭 ADB；绕过 atexit，防止旧进程关闭新进程的 adb 服务。
+        os._exit(0)
+
     def _kill_adb_and_exit(self):
         """关闭ADB进程并退出程序"""
         gui_logger.info("点击菜单: 关闭ADB并退出")
@@ -263,6 +322,10 @@ class AutoClickerUI(DialogsMixin):
 
     def on_window_close(self):
         """窗口关闭（点 X / Alt+F4 / 退出菜单）：停任务、存配置、关 ADB、销毁窗口。"""
+        controller = getattr(self, "update_controller", None)
+        if controller is not None and controller.is_install_in_progress():
+            gui_logger.info("更新安装进行中，忽略关闭窗口请求")
+            return
         gui_logger.info("窗口关闭：停止全部任务并关闭 ADB")
         try:
             self.stop_all_tabs()
@@ -350,6 +413,8 @@ class AutoClickerUI(DialogsMixin):
         help_menu.add_command(label="打开使用说明文档", command=self._open_doc_folder)
         help_menu.add_command(label="快捷键说明", command=self._show_shortcuts)
         help_menu.add_command(label="UU远程官网", command=self._open_uu_remote)
+        help_menu.add_separator()
+        help_menu.add_command(label="检查更新", command=self.update_controller.check_now)
         help_menu.add_command(label="关于 YYS-AUTO-OPT", command=self._show_about)
         menubar.add_cascade(label="帮助(H)", menu=help_menu, underline=3)
 

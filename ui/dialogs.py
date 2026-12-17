@@ -14,6 +14,7 @@ import tkinter as tk
 from tkinter import ttk
 
 import paths
+import version
 from adb import get_gui_logger
 
 gui_logger = get_gui_logger()
@@ -92,8 +93,10 @@ class DialogsMixin:
         top.grab_set()
 
         # 标题区
-        ttk.Label(top, text="YYS-AUTO-OPT  v1.0.2-beta", font=('Microsoft YaHei', 16, 'bold')).pack(padx=40, pady=(20, 2))
-        ttk.Label(top, text="阴阳师自动化辅助工具", font=('Microsoft YaHei', 9), foreground="#888").pack(padx=40, pady=(0, 8))
+        ttk.Label(top, text=f"{version.APP_NAME}  {version.VERSION}",
+                  font=('Microsoft YaHei', 16, 'bold')).pack(padx=40, pady=(20, 2))
+        ttk.Label(top, text="阴阳师自动化辅助工具 · 本分支独立维护",
+                  font=('Microsoft YaHei', 9), foreground="#888").pack(padx=40, pady=(0, 8))
 
         # 装饰分隔线
         ttk.Label(top, text="·  ·  ✦  ·  ·", font=('Microsoft YaHei', 8), foreground="#ccc").pack(pady=2)
@@ -102,12 +105,37 @@ class DialogsMixin:
         info_frame = tk.Frame(top, bg="#f8f8f8", padx=20, pady=12)
         info_frame.pack(fill=tk.X, padx=25, pady=(8, 0))
 
-        ttk.Label(info_frame, text="制作者", font=('Microsoft YaHei', 8), foreground="#aaa").pack()
-        tk.Label(info_frame, text="凌ling妻", font=('Microsoft YaHei', 11, 'bold'), fg="#333", bg="#f8f8f8").pack(pady=(0, 2))
+        ttk.Label(info_frame, text="本分支作者", font=('Microsoft YaHei', 8), foreground="#aaa").pack()
+        tk.Label(info_frame, text=version.AUTHOR, font=('Microsoft YaHei', 11, 'bold'),
+                 fg="#333", bg="#f8f8f8").pack(pady=(0, 2))
 
-        tk.Label(info_frame, text="✦  Thanks to  Trae  ✦", font=('Microsoft YaHei', 8), fg="#bbb", bg="#f8f8f8").pack(pady=(4, 0))
+        repo_label = tk.Label(
+            info_frame, text=version.REPO_URL.replace("https://", ""),
+            font=('Microsoft YaHei', 8), fg="#4a7ebb", bg="#f8f8f8",
+            cursor="hand2",
+        )
+        repo_label.pack(pady=(4, 0))
+        repo_label.bind("<Button-1>", lambda _e: self._open_url(version.REPO_URL, "打开 GitHub 仓库"))
 
-        ttk.Button(top, text="确  定", command=top.destroy, width=12).pack(pady=(14, 18))
+        btn_frame = ttk.Frame(top)
+        btn_frame.pack(pady=(14, 18))
+
+        def check_update_from_about():
+            """关闭关于框后发起手动检查，结果显示在设置页/提示框中。"""
+            try:
+                top.grab_release()
+                top.destroy()
+            except tk.TclError:
+                pass
+            controller = getattr(self, "update_controller", None)
+            if controller is not None:
+                controller.check_now()
+
+        self.about_check_btn = ttk.Button(btn_frame, text="检查更新", width=12,
+                                          command=check_update_from_about)
+        self.about_check_btn.pack(side=tk.LEFT, padx=(0, 8))
+        self.about_ok_btn = ttk.Button(btn_frame, text="确  定", command=top.destroy, width=12)
+        self.about_ok_btn.pack(side=tk.LEFT)
 
         self._center_dialog(top)
 
